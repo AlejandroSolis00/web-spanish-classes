@@ -1,6 +1,7 @@
 -- Avisos push al maestro antes de cada clase (ver supabase/functions/avisos/index.ts).
--- Se ejecuta una sola vez en Supabase → SQL Editor, DESPUÉS de supabase/recordatorios.sql
--- (reutiliza el secreto 'recordatorios_cron_secret' de Vault, que es el mismo CRON_SECRET de las funciones).
+-- Se ejecuta una sola vez en Supabase → SQL Editor, DESPUÉS de crear el secreto CRON_SECRET de las funciones.
+-- Antes de ejecutar, reemplaza  PEGA_AQUI_EL_CRON_SECRET  por ese mismo valor. Se guarda en Vault como
+-- 'recordatorios_cron_secret', el mismo nombre que usa supabase/recordatorios.sql (que entonces no lo vuelve a crear).
 
 -- 1) Suscripciones push: una por dispositivo (navegador o app instalada).
 create table if not exists public.push_subs (
@@ -54,6 +55,9 @@ create table if not exists public.avisos_push (
 );
 alter table public.avisos_push enable row level security;
 revoke all on public.avisos_push from anon, authenticated;
+-- La función usa el rol de servicio: en proyectos nuevos no recibe permisos automáticamente
+grant select, insert, update, delete on public.push_subs, public.avisos_push to service_role;
+grant select on public.agenda to service_role;
 
 -- 3) Llamar a la función cada 5 minutos.
 create extension if not exists pg_cron;
@@ -61,6 +65,8 @@ create extension if not exists pg_net;
 
 select vault.create_secret('https://zaxilrxnylasolcwdgko.supabase.co/functions/v1/avisos', 'avisos_url')
 where not exists (select 1 from vault.secrets where name = 'avisos_url');
+select vault.create_secret('PEGA_AQUI_EL_CRON_SECRET', 'recordatorios_cron_secret')
+where not exists (select 1 from vault.secrets where name = 'recordatorios_cron_secret');
 
 select cron.unschedule('avisos') where exists (select 1 from cron.job where jobname = 'avisos');
 select cron.schedule('avisos', '*/5 * * * *', $$

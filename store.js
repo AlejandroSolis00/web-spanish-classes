@@ -108,11 +108,44 @@
   window.addEventListener('online', function () { if (ls(PDIRTY) !== null) prefsPush(); });
   if (hasSession()) setTimeout(prefsSync, 0);
 
-  function logout() { signOut().then(function () { location.href = 'index.html'; }); }
+  // Avisos por correo ya enviados (los escribe la función «recordatorios»); solo lectura
+  function reminders(since) {
+    if (!sb || !userId) return Promise.resolve([]);
+    return client().from('recordatorios').select('clave,enviado_en').eq('user_id', userId).gte('clase_fecha', since).then(function (r) { return r.error ? [] : r.data || []; }, function () { return []; });
+  }
+
+  // Avisos push: suscripciones de cada dispositivo (supabase/avisos.sql y la función «avisos»)
+  function session() {
+    return lib().then(function () { return client().auth.getSession(); }).then(function (r) { if (!r.data || !r.data.session) throw new Error('sin sesión'); return client(); });
+  }
+  var pushApi = {
+    save: function (sub) {
+      var j = sub.toJSON();
+      return session().then(function (c) { return c.rpc('push_guardar', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_agente: navigator.userAgent.slice(0, 200) }); })
+        .then(function (r) { if (r.error) throw r.error; });
+    },
+    remove: function (endpoint) {
+      return session().then(function (c) { return c.rpc('push_borrar', { p_endpoint: endpoint }); }).then(function (r) { if (r.error) throw r.error; });
+    },
+    test: function () {
+      return session().then(function (c) { return c.functions.invoke('avisos', { body: { prueba: true } }); }).then(function (r) { if (r.error) throw r.error; return r.data; });
+    }
+  };
+  // Al cerrar sesión, este dispositivo deja de recibir avisos (máx. 3 s de espera)
+  function forgetDevice() {
+    if (!('serviceWorker' in navigator) || !hasSession()) return Promise.resolve();
+    var job = navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager && r.pushManager.getSubscription(); }).then(function (s) {
+      if (!s) return;
+      return pushApi.remove(s.endpoint).catch(function () {}).then(function () { ls('sc.push.saved', null); return s.unsubscribe(); });
+    }).catch(function () {});
+    return Promise.race([job, new Promise(function (ok) { setTimeout(ok, 3000); })]);
+  }
+
+  function logout() { forgetDevice().then(signOut).then(function () { location.href = 'index.html'; }); }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-logout]')) logout(); });
   // Las lecciones no pueden hablar con Supabase (su CSP lo impide): dejan esta marca y vienen aquí a cerrar la sesión
   try { if (sessionStorage.getItem('sc.logout')) { sessionStorage.removeItem('sc.logout'); logout(); } } catch (e) {}
   if (!hasSession()) Array.prototype.forEach.call(document.querySelectorAll('[data-logout]'), function (b) { b.hidden = true; });
 
-  window.SC = { open: open, signIn: signIn, signOut: signOut, save: save, cache: cache, hasSession: hasSession, prefs: { changed: prefsChanged, sync: prefsSync }, onStatus: function (f) { listeners.push(f); } };
+  window.SC = { open: open, signIn: signIn, signOut: signOut, save: save, cache: cache, reminders: reminders, push: pushApi, hasSession: hasSession, prefs: { changed: prefsChanged, sync: prefsSync }, onStatus: function (f) { listeners.push(f); } };
 })();

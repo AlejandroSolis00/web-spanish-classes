@@ -11,6 +11,14 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="agenda.css">
 <script>(function(){var ok=false;try{for(var i=0;i<localStorage.length;i++)if(/^sb-.+-auth-token$/.test(localStorage.key(i)))ok=true}catch(e){}if(!ok){var p=location.pathname.split('/').pop()||'index.html';location.replace('index.html?next='+encodeURIComponent(p))}})();</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/app/icon-192.png">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clases">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -23,7 +31,7 @@
 <div class="wrap ag" id="agApp" hidden><p class="ag-warn" id="agWarn" role="alert" hidden>El navegador no permite guardar datos: los cambios se perderán al cerrar esta página.</p>
 <div class="ag-pending" id="agPending" hidden></div>
 <div class="ag-bar"><div class="ag-nav"><button type="button" id="agPrev" aria-label="Semana anterior">‹</button><button type="button" id="agToday">Hoy</button><button type="button" id="agNext" aria-label="Semana siguiente">›</button><h2 id="agLabel" aria-live="polite"></h2></div>
-<div class="ag-acts"><button type="button" class="btn btn-ghost" id="agStudents">Alumnos</button><button type="button" class="btn btn-primary" id="agNew">+ Nueva clase</button></div></div>
+<div class="ag-acts"><button type="button" class="btn btn-ghost" id="agAvisos" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Avisos<i class="av-dot" id="agAvisosDot" hidden></i></button><button type="button" class="btn btn-ghost" id="agStudents">Alumnos</button><button type="button" class="btn btn-primary" id="agNew">+ Nueva clase</button></div></div>
 <div id="agView"></div>
 <div class="ag-foot"><button type="button" class="btn btn-ghost" id="agExport">Exportar copia</button><label class="btn btn-ghost">Importar copia<input type="file" id="agImport" accept="application/json,.json" hidden></label><span id="agMsg" role="status"></span><span id="agSync" role="status"></span></div></div></main>
 <dialog id="dlgClass" class="ag-dlg" aria-labelledby="clsTitle"><form id="fClass" novalidate><h2 id="clsTitle">Nueva clase</h2>
@@ -45,10 +53,18 @@
 <div class="fld"><label for="sZoom">Link de la reunión (Zoom)</label><input id="sZoom" type="text" inputmode="url" spellcheck="false" maxlength="500" autocomplete="off" placeholder="https://zoom.us/j/…"></div>
 <p class="warn" id="sErr" role="alert" hidden></p>
 <div class="dlg-acts"><button type="button" class="btn btn-ghost" id="sClose">Cerrar</button><span class="sp"></span><button type="button" class="btn btn-ghost" id="sReset">Nuevo</button><button type="submit" class="btn btn-primary">Guardar alumno</button></div></form></dialog>
+<dialog id="dlgAvisos" class="ag-dlg" aria-labelledby="avTitle"><h2 id="avTitle">Avisos antes de clase</h2>
+<p class="av-state" id="avState" role="status"></p>
+<div class="av-ios" id="avIOS" hidden><p>En iPhone y iPad los avisos solo llegan con la app instalada (iOS 16.4 o posterior):</p><ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> <span aria-hidden="true">(el cuadro con la flecha)</span> y luego <b>Agregar a pantalla de inicio</b>.</li><li>Abre <b>Clases</b> desde el ícono nuevo, inicia sesión y vuelve a <b>Avisos</b>.</li></ol></div>
+<div class="fld"><label for="avMin">Avisarme antes de cada clase</label><select id="avMin"><option value="0">No avisar</option><option value="10">10 minutos antes</option><option value="15">15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option></select></div>
+<p class="av-hint">El aviso llega aunque la app esté cerrada, con unos minutos de margen. Esta opción vale para todos tus dispositivos; cada dispositivo se activa por separado.</p>
+<p class="warn" id="avErr" role="alert" hidden></p>
+<div class="dlg-acts"><button type="button" class="btn btn-ghost" id="avClose">Cerrar</button><span class="sp"></span><button type="button" class="btn btn-ghost danger" id="avOff" hidden>Desactivar aquí</button><button type="button" class="btn btn-ghost" id="avTest" hidden>Enviar prueba</button><button type="button" class="btn btn-primary" id="avOn" hidden>Activar en este dispositivo</button></div></dialog>
 <footer><div class="wrap"><div><a class="brand" href="index.html"><svg viewBox='0 0 96 96' aria-hidden='true'><rect width='96' height='96' fill='#2547d0'/><path d='M48 6c10 14 24 14 42 0-14 18-14 32 0 42-14 10-14 24 0 42-18-14-32-14-42 0-10-14-24-14-42 0 14-18 14-32 0-42 14-10 14-24 0-42 18 14 32 14 42 0z' fill='#fff' fill-opacity='.22'/><circle cx='48' cy='48' r='13' fill='#f6b92b'/></svg><span>Spanish Classes</span></a><p>Material de clase organizado por nivel, con cada lección enlazada a sus ejercicios.</p></div><div><h4>Lecciones</h4><ul><li><a href="lecciones-beginner1.html">Beginner I</a></li><li><a href="lecciones-beginner2.html">Beginner II</a></li><li><a href="lecciones-intermediate1.html">Intermediate I</a></li><li><a href="lecciones-advanced.html">Advanced</a></li></ul></div><div><h4>Ejercicios</h4><ul><li><a href="ejercicios-beginner1.html">Beginner I</a></li><li><a href="ejercicios-beginner2.html">Beginner II</a></li><li><a href="ejercicios-intermediate1.html">Intermediate I</a></li><li><a href="ejercicios-intermediate2.html">Intermediate II</a></li><li><a href="ejercicios-advanced1.html">Advanced I</a></li><li><a href="ejercicios-advanced2.html">Advanced II</a></li></ul></div><div class="legal">Atajos: <kbd>/</kbd> o <kbd>Ctrl</kbd> + <kbd>K</kbd> para buscar.</div></div></footer>
 <script src="catalog.js"></script>
 <script src="site.js"></script>
 <script src="store.js"></script>
 <script src="agenda.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

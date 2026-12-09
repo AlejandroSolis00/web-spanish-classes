@@ -212,13 +212,20 @@ window.SC_mountHeader = function (root, section) {
 };
 """
 
+# App instalable (PWA): manifiesto, iconos y ajustes para iPhone. Va al final del <head>, después del <base> de 404.html.
+PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#ffffff">\n'
+            '<link rel="icon" type="image/png" href="assets/app/icon-192.png">\n<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-title" content="Clases">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n')
+
 def write(name, text):
+    text = text.replace('</head>', PWA_HEAD + '</head>', 1).replace('</body>', '<script src="pwa.js"></script>\n</body>', 1)
     open(name, 'w', encoding='utf-8').write(gated(name, text))
 
 open('header.js', 'w', encoding='utf-8').write(HEADER_JS % json.dumps(nav(None).strip(), ensure_ascii=False))
 write('index.html', home())
 write('404.html', notfound())
-write('agenda.html', agenda())
+# agenda.html ya no se genera aquí: se mantiene a mano (agenda() quedó desfasada)
 for l in LEVELS: write(l['lec'] + '.html', listing(l['lec']))
 for e in EJ: write(e + '.html', listing(e))
-print('Generadas', 3 + len(LEVELS) + len(EJ), 'páginas')
+print('Generadas', 2 + len(LEVELS) + len(EJ), 'páginas')

@@ -16,7 +16,11 @@
 
   // ---------- Datos ----------
   var storageOk = true;
-  function norm(d) { d.seq = d.seq || 1; return d; }
+  function norm(d) { d.seq = d.seq || 1; d.settings = d.settings || {}; return d; }
+  var TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+  var sent = {};  // alumno|fecha|hora → hora de envío del recordatorio por correo
+  function loadSent() { if (!SC.reminders) return; SC.reminders(addDays(today(), -14)).then(function (rs) { sent = {}; rs.forEach(function (r) { sent[r.clave] = r.enviado_en; }); if (!dialogOpen) render(); }); }
+  var sentAt = function (c) { var t = sent[c.student + '|' + c.date + '|' + c.time]; if (!t) return ''; var d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
   var db = norm({ v: 1, seq: 1, students: [], classes: [], series: [] });  // se reemplaza al abrir la sesión
   function save() { storageOk = SC.save(db); $('agWarn').hidden = storageOk; }
   function uid(p) { return p + (db.seq++).toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -108,7 +112,7 @@
         var st = student(c.student) || { name: '(alumno eliminado)', hue: 0 };
         var top = (tm(c.time) - lo) / 60 * HPX, ht = Math.max(c.dur / 60 * HPX, 26);
         html += '<button type="button" class="cls st-' + c.status + (clashes(c).length ? ' clash' : '') + (c.status === 'programada' && isPast(c) ? ' pend' : '') + '" data-id="' + c.id + '" style="top:' + top + 'px;height:' + ht + 'px;left:calc(' + lane[c.id] + ' * 100% / ' + n[c.id] + ' + 3px);width:calc(100% / ' + n[c.id] + ' - 6px);--h:' + st.hue + '">' +
-          '<b>' + esc(st.name) + '</b><span>' + (c.moved ? '↪ ' : '') + c.time + '–' + ft(endOf(c)) + (c.status === 'dada' ? ' ✓' : '') + (c.notes || (c.material && c.material.length) ? ' ✎' : '') + '</span></button>';
+          '<b>' + esc(st.name) + '</b><span>' + (c.moved ? '↪ ' : '') + c.time + '–' + ft(endOf(c)) + (c.status === 'dada' ? ' ✓' : '') + (c.notes || (c.material && c.material.length) ? ' ✎' : '') + (sentAt(c) ? ' ✉' : '') + '</span></button>';
       });
       if (d === t) { var nm = nowMin(); if (nm >= lo && nm <= hi) html += '<i class="ag-now" style="top:' + ((nm - lo) / 60 * HPX) + 'px"></i>'; }
       html += '</div>';
@@ -122,7 +126,7 @@
       if (!items.length) html += '<p class="ag-none">Sin clases</p>';
       items.forEach(function (c) {
         var st = student(c.student) || { name: '(alumno eliminado)', hue: 0 };
-        html += '<button type="button" class="li st-' + c.status + (clashes(c).length ? ' clash' : '') + (c.status === 'programada' && isPast(c) ? ' pend' : '') + '" data-id="' + c.id + '" style="--h:' + st.hue + '"><b>' + c.time + '–' + ft(endOf(c)) + '</b><span>' + esc(st.name) + '</span><em>' + STATUS[c.status] + (c.moved ? ' · reagendada' : '') + '</em></button>';
+        html += '<button type="button" class="li st-' + c.status + (clashes(c).length ? ' clash' : '') + (c.status === 'programada' && isPast(c) ? ' pend' : '') + '" data-id="' + c.id + '" style="--h:' + st.hue + '"><b>' + c.time + '–' + ft(endOf(c)) + '</b><span>' + esc(st.name) + '</span><em>' + STATUS[c.status] + (c.moved ? ' · reagendada' : '') + (sentAt(c) ? ' · aviso enviado' : '') + '</em></button>';
       });
       html += '</section>';
     });
@@ -168,7 +172,8 @@
     $('cDel').hidden = !c; $('cDelF').hidden = !isSer;
     $('cStudentW').hidden = false; $('cInfo').hidden = true;
     $('cNotesW').hidden = !c; $('cNotes').value = c && c.notes || ''; matSel = (c && c.material || []).filter(function (h) { return byHref[h]; }); $('cMatQ').value = ''; $('cMatRes').hidden = true; renderMat();
-    var zs = c && student(c.student), zu = zs && safeUrl(zs.zoom); $('cZoom').hidden = !zu; $('cZoom').innerHTML = zu ? '<a class="btn btn-ghost" href="' + esc(zu) + '" target="_blank" rel="noopener">Abrir reunión de Zoom</a>' : '';
+    var zs = c && student(c.student), zu = zs && safeUrl(zs.zoom), sa = c && sentAt(c); $('cZoom').hidden = !zu && !sa;
+    $('cZoom').innerHTML = (zu ? '<a class="btn btn-ghost" href="' + esc(zu) + '" target="_blank" rel="noopener">Abrir reunión de Zoom</a>' : '') + (sa ? '<span class="sent">✉ Recordatorio enviado a ' + esc(zs.email || 'el alumno') + ' a las ' + sa + '</span>' : '');
     var wk = c ? weekClasses(c) : [];
     $('cResched').hidden = !c || c.status === 'dada';
     $('cDisc').hidden = !c || c.status !== 'programada';
@@ -352,6 +357,58 @@
     if (e.key === 'ArrowLeft') $('agPrev').click(); else if (e.key === 'ArrowRight') $('agNext').click();
   });
   setInterval(function () { if (!dialogOpen) render(); }, 60000);
+  setInterval(loadSent, 10 * 60000);
+
+  // ---------- Avisos push (pwa.js + función «avisos») ----------
+  var dav = $('dlgAvisos'), AV_DEFAULT = 15;  // window.SC_PWA llega con pwa.js, que se carga después
+  var AV_MSG = {
+    'on': 'Activados en este dispositivo.',
+    'off': 'Desactivados en este dispositivo.',
+    'denied': 'Este dispositivo bloqueó las notificaciones. Actívalas en Ajustes → Notificaciones → Clases (o en los permisos del navegador) y vuelve a intentarlo.',
+    'unsupported': 'Este navegador no puede recibir avisos. En iPhone usa la app instalada (iOS 16.4 o posterior); en computadora, Chrome, Edge, Firefox o Safari.',
+    'ios-install': 'Primero instala la app en la pantalla de inicio.'
+  };
+  function avMin() { var v = db.settings.avisoMin; return v == null ? AV_DEFAULT : v; }
+  function avErr(t) { $('avErr').textContent = t || ''; $('avErr').hidden = !t; }
+  function avRender() {
+    if (!window.SC_PWA) return Promise.resolve();
+    return SC_PWA.state().then(function (st) {
+      $('avState').textContent = AV_MSG[st] || ''; $('avState').className = 'av-state ' + st;
+      $('avIOS').hidden = st !== 'ios-install';
+      $('avOn').hidden = st !== 'off'; $('avOff').hidden = $('avTest').hidden = st !== 'on';
+      $('agAvisosDot').hidden = !(st === 'on' && avMin() > 0);
+    });
+  }
+  function avBusy(b, on, label) { b.disabled = on; if (label) b.textContent = label; }
+  $('agAvisos').addEventListener('click', function () { dialogOpen = true; avErr(''); $('avMin').value = String(avMin()); avRender(); dav.showModal(); });
+  $('avClose').addEventListener('click', function () { dav.close(); });
+  dav.addEventListener('close', function () { dialogOpen = false; render(); });
+  $('avMin').addEventListener('change', function () { db.settings.avisoMin = +this.value; save(); avRender(); });
+  $('avOn').addEventListener('click', function () {
+    var b = this; avErr(''); avBusy(b, true, 'Activando…');
+    SC_PWA.enable().then(function () { avErr(''); }, function (e) {
+      var m = e && e.message;
+      avErr(m === 'denied' ? '' : m === 'dismissed' ? 'No se dio permiso. Vuelve a tocar «Activar» y elige «Permitir».' : 'No se pudo activar: revisa la conexión e inténtalo otra vez.');
+    }).then(function () { avBusy(b, false, 'Activar en este dispositivo'); return avRender(); });
+  });
+  $('avOff').addEventListener('click', function () {
+    var b = this; avErr(''); avBusy(b, true);
+    SC_PWA.disable().catch(function () { avErr('No se pudo desactivar del todo: revisa la conexión.'); }).then(function () { avBusy(b, false); return avRender(); });
+  });
+  $('avTest').addEventListener('click', function () {
+    var b = this; avErr(''); avBusy(b, true, 'Enviando…');
+    SC_PWA.test().then(function (r) {
+      if (!r || !r.enviados) avErr('No llegó a ningún dispositivo' + (r && r.errores && r.errores.length ? ': ' + r.errores[0] : '.') + ' Desactiva y vuelve a activar.');
+    }, function () { avErr('No se pudo enviar la prueba: revisa la conexión.'); }).then(function () { avBusy(b, false, 'Enviar prueba'); });
+  });
+  // Al tocar un aviso: agenda.html?clase=alumno|fecha|hora abre esa clase
+  function openFromLink() {
+    var k = new URLSearchParams(location.search).get('clase'); if (!k) return;
+    history.replaceState(null, '', location.pathname);
+    var p = k.split('|'), c = db.classes.filter(function (o) { return o.student === p[0] && o.date === p[1] && o.time === p[2]; })[0];
+    if (!c) return;
+    weekStart = monday(c.date); render(); openClass(c);
+  }
 
   // ---------- Respaldo ----------
   $('agExport').addEventListener('click', function () {
@@ -382,7 +439,8 @@
   function show(which) { $('agLoad').hidden = which !== 'load'; $('agLogin').hidden = which !== 'login'; $('agApp').hidden = which !== 'app'; }
   function start(r) {
     db = norm(r.data || { v: 1, seq: 1, students: [], classes: [], series: [] });
-    show('app'); ensureAll(); render();
+    if (TZ && db.settings.tz !== TZ) { db.settings.tz = TZ; save(); }  // el servidor usa esta zona para avisar 4 h antes
+    show('app'); ensureAll(); render(); loadSent(); avRender(); openFromLink();
     if (r.state === 'offline') $('agSync').textContent = SYNC.offline, $('agSync').className = 'offline';
     else if (r.migrated) { $('agSync').textContent = 'Se subieron a la nube los datos que tenías en este navegador.'; $('agSync').className = 'saved'; }
     else if (r.conflict) { $('agSync').textContent = 'Había cambios sin subir en este navegador, pero la nube tenía datos más nuevos: se usaron los de la nube.'; $('agSync').className = 'conflict'; }

@@ -107,6 +107,15 @@
         "value": "open sans",
         "createdAt": "2026-11-25T00:49:03.334Z",
         "reason": "Open Sans es la fuente que ya trae embebida cada página de ejercicio guardada (el CSP de esas páginas bloquea Google Fonts); ejercicio.css solo la mantiene para no mezclar tipografías. Decidido por el asistente, no confirmado por el usuario."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "agenda.html"
+        ],
+        "createdAt": "2026-12-09T20:22:17.747Z",
+        "reason": "Claude triage: kbd key-cap style in site.css (1px border + 2px bottom, radius 6px) is an intentional keyboard-key look, pre-existing since 250f964, not an accent stripe"
       }
     ]
   }

@@ -250,3 +250,26 @@
     }
   }
 })();
+
+/* Teclado en móvil: el área visible real (visualViewport) se publica como --vvh y el alto del teclado como --kb,
+   para que las hojas de los diálogos queden siempre enteras encima del teclado; el campo con el foco se centra. */
+(function () {
+  var vv = window.visualViewport, root = document.documentElement;
+  if (!vv) return;
+  var raf = 0;
+  var sync = function () {
+    raf = 0;
+    var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    root.style.setProperty('--kb', kb + 'px');
+    root.classList.toggle('kb-open', kb > 80);
+  };
+  var queue = function () { if (!raf) raf = requestAnimationFrame(sync); };
+  vv.addEventListener('resize', queue); vv.addEventListener('scroll', queue); sync();
+  document.addEventListener('focusin', function (e) {
+    var f = e.target;
+    if (!f.matches || !f.matches('input:not([type=checkbox]):not([type=radio]), select, textarea') || !f.closest('dialog, .pal')) return;
+    // Tras la animación del teclado, el campo queda en el centro de lo que se ve
+    setTimeout(function () { if (document.activeElement === f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 320);
+  });
+})();

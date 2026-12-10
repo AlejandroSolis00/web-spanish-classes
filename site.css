@@ -197,7 +197,8 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .
   .acts { padding: 0 12px 10px 80px; flex-wrap: wrap; }
   .row .lvl { display: block; margin: 3px 0 0; }
   .panel { padding-left: 14px; }
-  .pal { padding-top: 12px; }
+  .pal { padding: max(12px, env(safe-area-inset-top)) 12px 12px; }
+  .pal-box { max-height: calc(var(--vvh, 100dvh) - 24px - env(safe-area-inset-top)); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
@@ -231,6 +232,7 @@ html:not(.nolog) .loginbox { display: none; }
   .finder .searchbox input { font-size: 17px; padding: 14px 16px 14px 46px; }
   .filters .seg, .filters .select { flex: 1 1 100%; }
   .filters .seg button { flex: 1; padding: 10px 6px; }
+  .select { font-size: 16px; }  /* iOS amplía la página al tocar un campo de menos de 16 px */
   .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 14px -16px 0; padding: 0 16px; }
   .quick::-webkit-scrollbar, .tabs::-webkit-scrollbar, .jump::-webkit-scrollbar { display: none; }
   .quick span { display: none; }

@@ -33,7 +33,7 @@
   var sheet = function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + f; document.head.appendChild(l); };
   sheet('chrome.css'); sheet('leccion.css');
   // Pantalla completa en el iPhone (la app instalada): el contenido llega hasta los bordes y las barras respetan las zonas seguras
-  var vp = $('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+  var vp = $('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover, interactive-widget=resizes-content';
   document.body.classList.add('sc-doc');
   var hs = document.createElement('script'); hs.src = root + 'header.js';
   hs.onload = function () {

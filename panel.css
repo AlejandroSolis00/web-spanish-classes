@@ -39,3 +39,15 @@
 .cp-hint { margin: 6px 0 0; }
 @media (prefers-reduced-motion: reduce) { .cp-sw i, .cp-sw i::after { transition: none; } }
 @media (max-width: 699px) { .cp { padding-top: 14px; } .cp-card { padding: 14px; } }
+.cp-sync:empty { display: none; }
+.cp { grid-template-columns: minmax(0, 1fr); }
+.cp-sw { min-width: 0; }
+@media (max-width: 760px) {
+  .cp-h > div:first-child { flex-basis: 100%; }
+  .cp-bulk { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .cp-bulk .btn { min-height: 42px; }
+  .cp-h > .btn-primary { width: 100%; min-height: 46px; }
+  .cp-list > li { padding: 10px 12px; gap: 10px; }
+  .cp-list li:not(.off) .nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  .cp-list .nm b { overflow-wrap: break-word; }
+}

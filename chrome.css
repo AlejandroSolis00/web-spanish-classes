@@ -23,6 +23,12 @@
   --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   color-scheme: light;
 }
+/* Base de app en todas las pantallas: sin agrandar texto al girar, sin retraso de doble toque y sin scroll lateral accidental */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, input, select, textarea, label, summary { touch-action: manipulation; }
+@media (max-width: 760px) { html, body { overflow-x: clip; } }
+/* Con un diálogo abierto, la página de atrás no se mueve */
+html:has(dialog[open]), html:has(.pal.open) { overflow: hidden; }
 /* En las lecciones no se carga site.css y el tema antiguo trae estilos propios: las barras se aíslan aquí */
 :where(.top, .pn, .tabbar, .top *, .pn *, .tabbar *) { margin: 0; padding: 0; box-sizing: border-box; }
 .top, .pn, .tabbar { font-family: var(--body); letter-spacing: 0; text-transform: none; -webkit-font-smoothing: antialiased; }

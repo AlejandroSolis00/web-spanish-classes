@@ -80,6 +80,7 @@ html:has(dialog[open]), html:has(.pal.open) { overflow: hidden; }
 .pn .les:hover { background: #ffc94d; }
 .pn .lm-pdf { background: none; border: 1px solid rgba(255, 255, 255, .45); }
 .pn .lm-pdf:hover, .pn .lm-pdf:focus-visible { background: #fff; color: var(--ink); border-color: #fff; }
+.pn .lm-pdf:disabled { opacity: .6; cursor: progress; }
 
 /* ---------- Barra de pestañas (móvil): Agenda · Lecciones · Ejercicios · Buscar ---------- */
 .tabbar { display: none; }

@@ -1,0 +1,71 @@
+/* Diseño de los PDF de lecciones y ejercicios (tamaño carta). Las medidas van en pt: es un documento impreso.
+   Fuentes estáticas (instancias de las variables del sitio): así el PDF las incrusta como fuentes normales, ligeras. */
+@font-face { font-family: 'PDF Figtree'; font-weight: 400; src: url(fuentes/figtree-400.woff2) format('woff2'); }
+@font-face { font-family: 'PDF Figtree'; font-weight: 600; src: url(fuentes/figtree-600.woff2) format('woff2'); }
+@font-face { font-family: 'PDF Figtree'; font-weight: 700; src: url(fuentes/figtree-700.woff2) format('woff2'); }
+@font-face { font-family: 'PDF Bricolage'; font-weight: 700; src: url(fuentes/bricolage-700.woff2) format('woff2'); }
+@font-face { font-family: 'PDF Bricolage'; font-weight: 750; src: url(fuentes/bricolage-750.woff2) format('woff2'); }
+:root {
+  --ink: #101a3a; --ink-2: #3b4568; --muted: #646d8c; --line: #dfe3ef; --line-2: #c6cce0;
+  --cobalt: #2547d0; --cobalt-dark: #1a33a3; --cobalt-soft: #eef1fd; --saffron: #f6b92b;
+  --display: 'PDF Bricolage', 'Segoe UI', system-ui, sans-serif;
+  --body: 'PDF Figtree', 'Segoe UI', system-ui, sans-serif;
+}
+@page { size: letter; margin: 0.62in 0.75in 0.7in; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { background: #fff; }
+body { margin: 0; color: var(--ink); font: 400 10.5pt/1.5 var(--body); }
+@media screen { body { width: 7in; margin: 24px auto; } }
+
+/* ---------- Encabezado de la primera página ---------- */
+.doc-h { margin: 0 0 20pt; }
+.marca { display: flex; align-items: center; gap: 7pt; padding-bottom: 9pt; border-bottom: 2pt solid var(--ink); font: 700 9pt/1 var(--display); letter-spacing: .02em; }
+.marca svg { width: 16pt; height: 16pt; border-radius: 4pt; }
+.marca .nivel { margin-left: auto; font: 600 8.5pt/1 var(--body); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.antetitulo { margin: 16pt 0 3pt; font: 700 8.5pt/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt); }
+.doc-h h1 { margin: 0; font: 750 25pt/1.08 var(--display); letter-spacing: -.015em; text-wrap: balance; }
+.campos { display: flex; gap: 20pt; margin-top: 16pt; font: 600 9pt/1 var(--body); color: var(--muted); }
+.campos span { display: flex; align-items: flex-end; gap: 6pt; flex: 2; }
+.campos span:last-child { flex: 1; }
+.campos span::after { content: ''; flex: 1; border-bottom: .75pt solid var(--line-2); }
+
+/* ---------- Texto de la lección ---------- */
+h2, h3, h4 { font-family: var(--display); break-after: avoid; text-wrap: balance; }
+h2 { margin: 20pt 0 7pt; padding-top: 10pt; border-top: .75pt solid var(--line); font-weight: 750; font-size: 13.5pt; line-height: 1.2; color: var(--cobalt-dark); letter-spacing: .005em; }
+.cuerpo > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+h3 { margin: 14pt 0 5pt; font-weight: 700; font-size: 11.5pt; line-height: 1.25; }
+h4 { margin: 11pt 0 4pt; font-weight: 700; font-size: 10.5pt; line-height: 1.3; color: var(--ink-2); }
+p { margin: 0 0 6pt; orphans: 2; widows: 2; }
+strong { font-weight: 700; }
+ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+li { margin: 0 0 2.5pt; padding-left: 2pt; }
+ul li::marker { color: var(--cobalt); }
+img { max-width: 46%; max-height: 2.5in; width: auto; height: auto; object-fit: contain; display: block; margin: 4pt 0 8pt; border-radius: 4pt; }
+
+/* tablas: líneas finas, sin cajas */
+table { border-collapse: collapse; margin: 4pt 0 12pt; font-size: 10pt; line-height: 1.35; break-inside: avoid; min-width: 45%; max-width: 100%; }
+td, th { padding: 4.5pt 12pt 4.5pt 8pt; text-align: left; vertical-align: top; border-bottom: .6pt solid var(--line); }
+tr:first-child > * { border-top: 1.1pt solid var(--ink); }
+tr:last-child > * { border-bottom: 1.1pt solid var(--ink); }
+tr.cab > * { background: var(--cobalt-soft); font-weight: 700; color: var(--cobalt-dark); border-bottom-color: var(--line-2); }
+td:empty::after { content: '\00a0'; }
+
+/* ---------- Ejercicios ---------- */
+.consigna { margin: 4pt 0 12pt; padding: 8pt 12pt; border-left: 3pt solid var(--cobalt); background: var(--cobalt-soft); border-radius: 0 4pt 4pt 0; font-weight: 600; break-after: avoid; break-inside: avoid; }
+.consigna :is(h2, h3, h4) { margin: 0; padding: 0; border: 0; font: 700 10.5pt/1.4 var(--body); color: var(--ink); }
+.consigna p { margin: 0; }
+.consigna p + p, .consigna :is(h2, h3, h4) + p { margin-top: 3pt; font-weight: 400; }
+.consigna table { background: #fff; }
+.p { display: flex; gap: 8pt; margin: 0 0 9pt; break-inside: avoid; }
+.p .n { flex: none; width: 18pt; padding-top: 1pt; font: 700 9pt/1.5 var(--display); color: var(--cobalt); text-align: right; font-variant-numeric: tabular-nums; }
+.p .c { flex: 1; min-width: 0; }
+.p .fila { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 10pt; row-gap: 7pt; }
+.p .t { flex: 0 1 auto; }
+.p .linea { flex: 1 0 34%; height: 13pt; border-bottom: .75pt solid var(--line-2); }
+.p .lineas { margin-top: 3pt; }
+.p .lineas .linea { display: block; height: 19pt; }
+.op { display: flex; flex-wrap: wrap; gap: 4pt 18pt; margin: 4pt 0 0; padding: 0; list-style: none; }
+.op li { display: flex; align-items: center; gap: 5pt; margin: 0; padding: 0; }
+.op li::before { content: ''; width: 8pt; height: 8pt; border: .9pt solid var(--ink-2); border-radius: 50%; flex: none; }
+.cuerpo .p + :is(h2, h3, h4, .consigna) { margin-top: 16pt; }
+.ej img { margin-left: 26pt; }

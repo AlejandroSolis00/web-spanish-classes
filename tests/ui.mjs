@@ -150,6 +150,8 @@ for (const width of [320, 390, 768, 1280]) {
       const tabh = await ev(`(() => { const t = document.querySelector('.tabbar'); return t && t.getClientRects().length ? Math.round(t.getBoundingClientRect().height) : 0; })()`);
       ok(p && p.h === (width < 761 ? 54 : 56) && p.bg === (width < 761 ? 'rgb(255, 255, 255)' : 'rgb(16, 26, 58)') && p.font.includes('Figtree') && Math.abs(p.bottom - tabh) <= 1, at + ' barra inferior', [p, tabh]);
       ok(p && p.fits, at + ' la barra inferior se sale');
+      // Compartir (compartir.js se carga aparte): presente y dentro de la pantalla
+      ok(await ev(`new Promise(r => { let n = 0; const t = setInterval(() => { const b = document.querySelector('.pn .lm-share'); if (b || ++n > 30) { clearInterval(t); r(!!b && b.getBoundingClientRect().right <= document.documentElement.clientWidth + .5); } }, 100); })`), at + ' falta el botón Compartir');
     }
   }
 }

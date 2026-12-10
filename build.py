@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Valida catalog.json contra los archivos reales y genera catalog.js.
 Los elementos cuyo archivo no existe se eliminan; los archivos sin entrada se avisan.
-Uso: python3 build.py   (ejecutar tras añadir/borrar lecciones o ejercicios)"""
+Uso: python3 build.py   (ejecutar tras añadir/borrar lecciones o ejercicios; después, node pdfs.mjs para sus PDF de compartir)"""
 import json, os, glob, re, unicodedata
 from relations import RULES
 ALIAS = {}  # entradas con nombre distinto al archivo real: {"ruta en catalog.json": "ruta real"}

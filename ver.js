@@ -29,6 +29,8 @@
   var list = document.createElement('a'); list.className = 'c'; list.href = sec.id + '.html'; list.textContent = 'Ejercicios · ' + sec.level; bar.appendChild(list);
   var les = (cur.rel || []).map(function (h) { return byHref[h]; }).filter(Boolean)[0];
   if (les) { var a = add(les, 'Ver la lección', 'les'); }
+  // Compartir: este ejercicio ya es un PDF, se comparte el mismo archivo (compartir.js)
+  if (window.SC_compartir) bar.appendChild(window.SC_compartir(encodeURI(cur.href), cur.text, 'página de ejercicios'));
   nav(next, 'Siguiente', 'r');
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;

@@ -33,6 +33,8 @@ for f in sorted(glob.glob('Lessons/*/*.html') + glob.glob('Exercises/*/*.html'))
         return m.group(1) + up + name
     s = re.sub(r'''((?:src|srcset|data-src|data-lazy-src|poster)=["']?)data:image/([a-z0-9.+\-]+);base64,([A-Za-z0-9+/=]+)''', img, s)
     # la CSP guardada por el descargador bloquea scripts/estilos externos; permitir los del propio sitio
+    # y pedir archivos del propio sitio con fetch (el PDF que comparte compartir.js)
+    if 'connect-src' not in s: s = s.replace("frame-src 'self' data:;", "frame-src 'self' data:; connect-src 'self';")
     s = s.replace("script-src 'unsafe-inline' data:", "script-src 'self' 'unsafe-inline' data:").replace("style-src 'unsafe-inline';", "style-src 'self' 'unsafe-inline';")
     open(f, 'w', **E_).write(s); after += len(s.encode('utf-8', 'surrogateescape'))
 print('HTML: %.0f MB -> %.0f MB' % (before / 1e6, after / 1e6))

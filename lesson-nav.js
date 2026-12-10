@@ -124,7 +124,7 @@
     document.body.appendChild(pop);
   }
 
-  // Exportar a PDF: se imprime solo el contenido de la página (título + lección/ejercicio); el resto se oculta con @media print
+  // Al imprimir (Ctrl+P) sale solo el contenido de la página (título + lección/ejercicio); el resto se oculta con @media print
   var ps = document.createElement('style');
   ps.textContent = '.lm-printmeta{display:none}' +
     '@page{margin:16mm 14mm}' +
@@ -148,13 +148,14 @@
   // el nombre sugerido del PDF sale del título de la página
   window.addEventListener('beforeprint', function () { document.title = cur.text; });
   window.addEventListener('afterprint', function () { document.title = title0; });
-  var pdfBtn = el('button', { type: 'button', class: 'lm-pdf', title: 'Guardar esta ' + (sec.kind === 'Lección' ? 'lección' : 'página de ejercicios') + ' como PDF (elige «Guardar como PDF» en el diálogo)' },
-    '<span aria-hidden="true">⤓</span><span><span class="lm-long">Descargar </span>PDF</span>');
-  pdfBtn.addEventListener('click', function (e) { e.stopPropagation(); window.print(); });
+  // Compartir: el PDF propio de esta página (pdf/<ruta>.pdf, hecho por pdfs.mjs con solo el contenido); ver compartir.js
+  var next = link(stepHtml(1), 'Siguiente', 'r');
   bar.appendChild(link(stepHtml(-1), 'Anterior', 'l'));
   bar.appendChild(list);
   if (relBtn) bar.appendChild(relBtn);
-  bar.appendChild(pdfBtn);
-  bar.appendChild(link(stepHtml(1), 'Siguiente', 'r'));
+  bar.appendChild(next);
+  var cs = document.createElement('script'); cs.src = root + 'compartir.js';
+  cs.onload = function () { bar.insertBefore(window.SC_compartir(root + 'pdf/' + encodeURI(cur.href.replace(/\.html$/, '.pdf')), cur.text, sec.kind === 'Lección' ? 'lección' : 'página de ejercicios'), next); };
+  document.head.appendChild(cs);
   document.body.appendChild(bar);
 })();

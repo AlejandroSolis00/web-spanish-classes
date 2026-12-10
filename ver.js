@@ -20,7 +20,8 @@
   var nav = function (it, word, cls) {
     var a = add(it, '', cls), w = document.createElement('span'); w.className = 'lm-long'; w.textContent = word;
     a.setAttribute('aria-label', word);
-    if (cls === 'l') a.append('← ', w); else a.append(w, ' →');
+    var ARR = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' };
+    if (cls === 'l') { a.innerHTML = ARR.l; a.append(w); } else { a.append(w); a.insertAdjacentHTML('beforeend', ARR.r); }
   };
   // Anterior/Siguiente solo cuentan las páginas HTML; los PDF se saltan
   var step = function (d) { for (var i = idx + d; i >= 0 && i < sec.items.length; i += d) if (sec.items[i].type === 'html') return sec.items[i]; };

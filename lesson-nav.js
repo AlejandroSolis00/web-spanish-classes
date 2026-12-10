@@ -91,7 +91,8 @@
   var link = function (it, word, cls) {
     var a = el(it ? 'a' : 'span', { class: cls + (it ? '' : ' off'), 'aria-label': word });
     var label = el('span', { class: 'lm-long' }, word);
-    if (cls === 'l') { a.append('← ', label); } else { a.append(label, ' →'); }
+    var ARR = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' };
+    if (cls === 'l') { a.innerHTML = ARR.l; a.append(label); } else { a.append(label); a.insertAdjacentHTML('beforeend', ARR.r); }
     if (it) a.href = local(it); return a;
   };
   var list = el('a', { class: 'c', href: root + sec.id + '.html' });
@@ -106,17 +107,15 @@
     relBtn = document.createElement('button');
     relBtn.textContent = isLesson ? 'Practicar (' + rel.length + ')' : (rel.length > 1 ? 'Lecciones (' + rel.length + ')' : 'Ver la lección');
     relBtn.type = 'button'; relBtn.className = 'les';
-    var pop = document.createElement('div'); pop.className = 'lm-pop';
-    pop.style.cssText = 'display:none;position:fixed;bottom:calc(56px + var(--tabh, 0px));left:50%;transform:translateX(-50%);width:min(520px,94vw);max-height:60vh;overflow:auto;background:#fff;color:#333;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);font:14px/1.3 Figtree,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;z-index:2147483646';
+    var pop = document.createElement('div'); pop.className = 'lm-pop'; pop.style.display = 'none';
     var h = document.createElement('div');
     h.textContent = isLesson ? 'Ejercicios de este tema' : 'Lección de este tema';
-    h.style.cssText = 'padding:10px 14px;font-weight:700;color:#2547d0;border-bottom:1px solid #eee';
+    h.className = 'lm-pop-h';
     pop.appendChild(h);
     rel.forEach(function (r) {
       var a = document.createElement('a'); a.href = local(r.it);
-      a.style.cssText = 'display:flex;gap:8px;align-items:center;padding:9px 14px;color:#333;text-decoration:none;border-bottom:1px solid #f3f3f3';
       var b = document.createElement('span'); b.textContent = r.it.type.toUpperCase();
-      b.style.cssText = 'font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;background:' + (r.it.type === 'pdf' ? '#fde8ec;color:#b4283f' : '#e7ecfc;color:#1a33a3');
+      b.className = 'k' + (r.it.type === 'pdf' ? ' pdf' : '');
       a.appendChild(b); a.appendChild(document.createTextNode(r.it.text)); pop.appendChild(a);
     });
     relBtn.onclick = function (e) { e.stopPropagation(); pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; };
@@ -144,6 +143,8 @@
     '}';
   document.head.appendChild(ps);
   var title0 = document.title, h1 = $('h1.postitle');
+  // el código (Lesson 001:, Exercise P-1-001:) no se parte por sus guiones al cambiar de línea
+  if (h1 && h1.childNodes.length === 1 && h1.firstChild.nodeType === 3) h1.innerHTML = h1.textContent.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }).replace(/^(\s*\S+\s+)(\S+:)/, '$1<span style="white-space:nowrap">$2</span>');
   if (h1 && !$('.lm-printmeta')) h1.insertAdjacentElement('afterend', el('div', { class: 'lm-printmeta' }, (sec.kind === 'Lección' ? 'Lección' : 'Ejercicio') + ' · ' + sec.level));
   // el nombre sugerido del PDF sale del título de la página
   window.addEventListener('beforeprint', function () { document.title = cur.text; });

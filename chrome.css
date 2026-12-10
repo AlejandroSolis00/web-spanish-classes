@@ -21,6 +21,7 @@
   --toph: 64px;     /* alto de la barra superior */
   --ctl: 44px;      /* alto de los controles principales (botones, campos, navegación) */
   --ctl-sm: 36px;   /* alto de las acciones secundarias dentro de filas y tarjetas */
+  --pnh: 64px;      /* alto de la barra inferior de lecciones y ejercicios */
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   color-scheme: light;
@@ -70,19 +71,32 @@ html:has(dialog[open]), html:has(.pal.open) { overflow: hidden; }
 .logoutbtn span { pointer-events: none; }
 .nolog .logoutbtn, .logoutbtn[hidden] { display: none !important; }
 
-/* ---------- Barra inferior (lecciones, ejercicios y visor) ---------- */
-.pn { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.2; }
-.pn a, .pn button, .pn span.off { font: inherit; color: #fff; text-decoration: none; white-space: nowrap; }
-.pn .l, .pn .r { flex: 1; }
-.pn .r { text-align: right; }
-.pn .c { flex: 2; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; }
-.pn .off { opacity: .4; }
-.pn .les, .pn .lm-pdf { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer; }
-.pn .les { background: var(--saffron); border: 0; color: var(--ink); font-weight: 700; }
+/* ---------- Barra inferior (lecciones, ejercicios y visor): clara, alineada con la barra superior ---------- */
+.pn { flex: none; display: flex; align-items: center; gap: 8px; height: var(--pnh); padding: 0 max(20px, calc((100% - 1120px) / 2)); background: #fff; color: var(--ink); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px -16px rgba(16, 26, 58, .35); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.pn a, .pn button, .pn span.off { font: inherit; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.pn svg { width: 18px; height: 18px; flex: none; }
+.pn .l, .pn .r, .pn .les, .pn .lm-pdf { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--ctl-sm); padding: 0 14px; border-radius: 10px; cursor: pointer; }
+.pn .l, .pn .r, .pn .lm-pdf { background: #fff; border: 1px solid var(--line); }
+.pn :is(.l, .r, .lm-pdf):not(.off):hover { border-color: var(--cobalt); color: var(--cobalt-dark); }
+.pn .c { flex: 1; min-width: 0; padding: 0 8px; text-align: center; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.pn .c:hover { color: var(--cobalt-dark); }
+.pn .off { opacity: .4; cursor: default; }
+.pn .les { background: var(--saffron); border: 0; color: var(--ink); font-weight: 700; padding: 0 16px; }
 .pn .les:hover { background: #ffc94d; }
-.pn .lm-pdf { background: none; border: 1px solid rgba(255, 255, 255, .45); }
-.pn .lm-pdf:hover, .pn .lm-pdf:focus-visible { background: #fff; color: var(--ink); border-color: #fff; }
 .pn .lm-pdf:disabled { opacity: .6; cursor: progress; }
+.pn .les:active, .pn .lm-pdf:active, .pn a.l:active, .pn a.r:active { transform: scale(.96); }
+/* Lista de ejercicios / lección relacionada que abre «Practicar» */
+.lm-pop { position: fixed; left: 50%; bottom: calc(var(--pnh) + var(--tabh) + 8px); transform: translateX(-50%); width: min(520px, 100% - 24px); max-height: 60vh; overflow: auto; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px -12px rgba(16, 26, 58, .45); font: 500 15px/1.35 var(--body); letter-spacing: 0; text-transform: none; text-align: left; z-index: 2147483646; padding: 6px; }
+.lm-pop-h { padding: 10px 12px 8px; font: 750 16px var(--display); color: var(--ink); }
+.lm-pop a { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+.lm-pop a:hover { background: var(--cobalt-soft); color: var(--cobalt-dark); }
+.lm-pop .k { flex: none; font: 700 11px var(--body); padding: 3px 7px; border-radius: 6px; background: var(--cobalt-soft); color: var(--cobalt-dark); }
+.lm-pop .k.pdf { background: var(--rose-soft); color: var(--rose); }
+/* las lecciones guardadas traen estilos propios para enlaces y textos: se neutralizan dentro de la lista */
+.lm-pop, .lm-pop * { box-sizing: border-box; }
+.lm-pop :is(a, span, div) { margin: 0 !important; letter-spacing: 0 !important; text-transform: none !important; }
+.lm-pop a { padding: 10px 12px !important; font: 500 15px/1.35 var(--body) !important; }
+.lm-pop .k { line-height: 1.2 !important; padding: 3px 7px !important; }
 
 /* ---------- Barra de pestañas (móvil): Agenda · Lecciones · Ejercicios · Buscar ---------- */
 .tabbar { display: none; }
@@ -99,7 +113,7 @@ html:has(dialog[open]), html:has(.pal.open) { overflow: hidden; }
 
 /* ---------- Móvil: aspecto de app ---------- */
 @media (max-width: 760px) {
-  :root { --tabh: calc(60px + env(safe-area-inset-bottom)); --toph: 54px; --ctl-sm: 40px; }
+  :root { --tabh: calc(60px + env(safe-area-inset-bottom)); --toph: 54px; --ctl-sm: 40px; --pnh: 56px; }
   html { -webkit-tap-highlight-color: transparent; }
   .top { background: rgba(255, 255, 255, .92); }
   .top .wrap { gap: 8px; width: calc(100% - 32px); }
@@ -125,21 +139,18 @@ html:has(dialog[open]), html:has(.pal.open) { overflow: hidden; }
   .tabbar a:active i { transform: scale(.9); }
 }
 @media (max-width: 760px) {
-  /* Barra de lección como barra de herramientas clara sobre las pestañas */
-  .pn { height: 54px; background: #fff; color: var(--ink); border-top: 1px solid var(--line); }
-  .pn a, .pn button, .pn span.off { color: var(--ink); }
-  .pn .l, .pn .r { flex: none; }
-  .pn .l, .pn .r { display: inline-grid; place-items: center; width: 42px; height: 40px; border-radius: 12px; background: var(--paper); font-size: 18px; }
-  .pn .c { color: var(--muted); font-weight: 600; }
-  .pn .lm-pdf { border-color: var(--line); }
-  .pn .lm-pdf:hover, .pn .lm-pdf:focus-visible { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .pn .les:active, .pn .lm-pdf:active, .pn .l:active, .pn .r:active { transform: scale(.95); }
-}
-@media (max-width: 700px) {
-  .pn { gap: 8px; padding: 0 12px; }
+  .pn { gap: 6px; padding: 0 12px; box-shadow: none; }
+  .pn .l, .pn .r { width: var(--ctl); padding: 0; background: var(--paper); border-color: transparent; }
+  .pn .lm-pdf { min-width: var(--ctl); padding: 0 10px; }
   .pn .lm-long { display: none; }
-  .pn .les, .pn .lm-pdf { padding: 0 10px; }
-  .pn .l, .pn .r { min-width: 24px; }
+  .pn .les { padding: 0 14px; }
+  .pn .c { padding: 0 4px; font-size: 13px; }
 }
-@media (max-width: 420px) { .pn .c { visibility: hidden; flex: 1; } }
+@media (max-width: 420px) { .pn .c { visibility: hidden; } }
+@media (max-width: 360px) {
+  .pn { gap: 4px; padding: 0 8px; }
+  .pn .l, .pn .r { width: 40px; }
+  .pn .lm-pdf { min-width: 40px; padding: 0 8px; }
+  .pn .les { padding: 0 10px; }
+}
 @media (prefers-reduced-motion: reduce) { .tabbar i { transition: none; } }

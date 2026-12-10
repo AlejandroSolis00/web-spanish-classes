@@ -9,7 +9,7 @@ body.sc-doc #sidebar, body.sc-doc .footer_wrap { display: none !important; }
 
 @media screen {
   html body.sc-doc { background: var(--paper) !important; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  html body.sc-doc { padding: 0 0 calc(56px + var(--tabh)) !important; }
+  html body.sc-doc { padding: 0 0 calc(var(--pnh) + var(--tabh)) !important; }
   body.sc-doc .post_wrap, body.sc-doc #content, body.sc-doc .center, body.sc-doc .single_wrap, body.sc-doc .single_post, body.sc-doc .single_post > div {
     float: none !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
   body.sc-doc .single_post_content, body.sc-doc #ast_nextprev, body.sc-doc #ast_related_wrap, body.sc-doc .post_foot {
@@ -69,6 +69,10 @@ body.sc-doc #sidebar, body.sc-doc .footer_wrap { display: none !important; }
   body.sc-doc #ast_related a.rel_hover:hover { color: var(--cobalt-dark) !important; }
 
   @media (max-width: 560px) {
+    /* en el móvil la hoja no lleva marco: las tablas ya tienen el suyo y así ganan el ancho de la pantalla */
+    body.sc-doc .single_post_content { padding-top: 20px !important; }
+    body.sc-doc .single_post_content > .thn_post_wrap:not(.wp_link_pages):not(:has(.wpforms-container)):has(.sc-scroll) { background: none; border: 0; border-radius: 0; padding: 0 !important; }
+    body.sc-doc .single_metainfo { margin-bottom: 16px !important; }
     body.sc-doc .thn_post_wrap :is(p, li, td, th) { font-size: 15px; }
     body.sc-doc .single_post_content table :is(td, th) { padding: 8px 10px !important; }
   }

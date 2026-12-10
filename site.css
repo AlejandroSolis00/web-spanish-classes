@@ -143,7 +143,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
 .tabs a:hover { color: var(--ink); }
 .tabs a.on { color: var(--cobalt-dark); border-bottom-color: var(--cobalt); }
 .pagehead.ej .tabs a.on { color: var(--amber-ink); border-bottom-color: var(--saffron); }
-.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding: 14px 0 10px; position: sticky; top: 64px; z-index: 50; background: linear-gradient(var(--paper) 85%, rgba(245, 246, 251, 0)); }
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding: 14px 0 10px; position: sticky; top: calc(var(--toph) + env(safe-area-inset-top)); z-index: 50; background: linear-gradient(var(--paper) 85%, rgba(245, 246, 251, 0)); }
 .toolbar .searchbox { flex: 1 1 280px; }
 .toolbar .searchbox input { padding: 12px 16px 12px 44px; font-size: 16px; border-color: var(--line); }
 .toolbar .searchbox input:focus { border-color: var(--cobalt); }
@@ -201,27 +201,9 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
-/* Bloque "Hoy" (portada) */
-#hoy h2 small { text-transform: capitalize; }
-.hoylist { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.hoylist li { display: flex; gap: 16px; padding: 14px 16px; align-items: flex-start; }
-.hoylist li + li { border-top: 1px solid var(--line); }
-.hoylist .when { flex: none; min-width: 58px; font: 750 20px var(--display); font-variant-numeric: tabular-nums; line-height: 1.1; }
-.hoylist .when small { display: block; font: 500 13px var(--body); color: var(--muted); }
-.hoylist .who { min-width: 0; flex: 1; }
-.hoylist .who > b { font-size: 17px; }
-.hoylist .who > small { margin-left: 8px; color: var(--muted); font-size: 13px; }
-.hoylist em { font-style: normal; font-weight: 700; font-size: 12px; padding: 2px 9px; border-radius: 8px; margin-left: 8px; }
-.hoylist em.now { background: var(--saffron); color: var(--ink); } .hoylist em.soon { background: var(--cobalt-soft); color: var(--cobalt-dark); } .hoylist em.done { background: #def5e5; color: #1b6b3a; }
-.hoylist .mat { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; font-size: 15px; color: var(--ink-2); }
-.hoylist .mat a { color: var(--cobalt-dark); font-weight: 600; }
-.hoylist .muted, .hoy-none { color: var(--muted); }
-.hoy-more { margin-top: 8px; font-size: 14px; }
-.hoy-more a, .hoy-none a { color: var(--cobalt-dark); font-weight: 600; }
-
 /* Inicio de sesión como portada */
 html:not(.nolog) .loginbox { display: none; }
-.nolog main > :not(.loginbox), .nolog .menu, .nolog .findbtn, .nolog .burger, .nolog footer { display: none !important; }
+.nolog main > :not(.loginbox), .nolog .menu, .nolog .findbtn, .nolog footer { display: none !important; }
 .loginbox { min-height: 72vh; display: grid; place-items: center; padding: 40px 20px; }
 .loginbox-in { width: min(400px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 32px 28px; box-shadow: var(--shadow); }
 .loginbrand svg { width: 48px; height: 48px; border-radius: 12px; display: block; }
@@ -233,3 +215,58 @@ html:not(.nolog) .loginbox { display: none; }
 .loginbox .btn { width: 100%; margin-top: 18px; cursor: pointer; }
 .loginbox .lerr { background: var(--rose-soft); color: var(--rose); font-weight: 600; padding: 9px 12px; border-radius: 10px; margin: 14px 0 0; font-size: 15px; }
 .loginbox [hidden] { display: none !important; }
+
+/* ---------- Móvil: pantallas de app (pestañas abajo, sin pie, títulos grandes y compactos) ---------- */
+@media (max-width: 760px) {
+  body { padding-bottom: var(--tabh); overscroll-behavior-y: none; }
+  .wrap { width: calc(100% - 32px); }
+  footer { display: none; }
+  .btn:active { transform: scale(.97); }
+
+  /* Buscar (portada) */
+  .desk { padding: 22px 0 18px; }
+  .desk h1 { font-size: 30px; }
+  .desk p.lead { font-size: 15px; margin-top: 4px; }
+  .finder { margin-top: 16px; gap: 10px; }
+  .finder .searchbox input { font-size: 17px; padding: 14px 16px 14px 46px; }
+  .filters .seg, .filters .select { flex: 1 1 100%; }
+  .filters .seg button { flex: 1; padding: 10px 6px; }
+  .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 14px -16px 0; padding: 0 16px; }
+  .quick::-webkit-scrollbar, .tabs::-webkit-scrollbar, .jump::-webkit-scrollbar { display: none; }
+  .quick span { display: none; }
+  .quick button { flex: none; }
+  .block { padding-top: 26px; }
+  .block h2 { font-size: 21px; margin-bottom: 10px; }
+  .mrow { padding: 16px; gap: 12px; }
+
+  /* Listados (pestañas Lecciones y Ejercicios) */
+  .pagehead { padding-top: 16px; }
+  .crumbs, .pagehead p.lead { display: none; }
+  .pagehead h1 { font-size: 30px; margin-top: 0; }
+  .facts { margin: 6px 0 14px; font-size: 14px; gap: 4px 16px; }
+  .tabs { gap: 8px; margin: 0 -16px; padding: 0 16px 14px; }
+  .tabs a { flex: none; font-size: 14px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); }
+  .tabs a.on { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+  .pagehead.ej .tabs a.on { background: var(--saffron); border-color: var(--saffron); color: var(--ink); }
+  .toolbar { padding: 10px 0 8px; gap: 8px; }
+  .toolbar .searchbox { flex-basis: 100%; }
+  .toolbar .seg { width: 100%; }
+  .toolbar .seg button { flex: 1; }
+  .jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 6px; padding: 0 16px; }
+  .jump span { display: none; }
+  .jump a { flex: none; }
+  .group { scroll-margin-top: 150px; }
+  .group h2 { font-size: 18px; }
+  .row .main { min-height: 0; gap: 12px; padding: 12px 12px 6px 14px; }
+  .row .num { width: 60px; min-width: 0; height: 30px; padding: 0; font-size: 13px; }
+  .row .acts { padding: 0 12px 10px 86px; gap: 6px; }
+  .acts .lesslink, .acts .rel { min-height: 34px; }
+  .star { width: 40px; height: 34px; }
+  .row .main:active, .panel a:active { background: var(--paper); }
+  .nextlevel { margin-top: 28px; }
+  .cta { padding: 16px 18px; }
+  .cta strong { font-size: 19px; }
+
+  .loginbox { min-height: calc(100svh - var(--toph)); padding: 24px 16px; }
+  .lost { padding-top: 28px; }
+}

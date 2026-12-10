@@ -17,19 +17,21 @@
   --rose-soft: #fde8ec;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(16, 26, 58, .06), 0 8px 24px -12px rgba(16, 26, 58, .18);
+  --tabh: 0px;      /* alto de la barra de pestañas (solo en móvil) */
+  --toph: 64px;     /* alto de la barra superior */
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   color-scheme: light;
 }
 /* En las lecciones no se carga site.css y el tema antiguo trae estilos propios: las barras se aíslan aquí */
-:where(.top, .pn, .top *, .pn *) { margin: 0; padding: 0; box-sizing: border-box; }
-.top, .pn { font-family: var(--body); letter-spacing: 0; text-transform: none; -webkit-font-smoothing: antialiased; }
+:where(.top, .pn, .tabbar, .top *, .pn *, .tabbar *) { margin: 0; padding: 0; box-sizing: border-box; }
+.top, .pn, .tabbar { font-family: var(--body); letter-spacing: 0; text-transform: none; -webkit-font-smoothing: antialiased; }
 .top { font-size: 17px; font-weight: 400; line-height: 1.55; color: var(--ink); text-align: left; }
-.top :focus-visible, .pn :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; border-radius: 6px; }
+.top :focus-visible, .pn :focus-visible, .tabbar :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; border-radius: 6px; }
 
 /* ---------- Barra superior ---------- */
-.top { position: sticky; top: 0; z-index: 200; background: rgba(255, 255, 255, .88); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; width: min(1120px, 100% - 40px); margin-inline: auto; }
+.top { position: sticky; top: 0; z-index: 200; padding-top: env(safe-area-inset-top); background: rgba(255, 255, 255, .88); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: var(--toph); width: min(1120px, 100% - 40px); margin-inline: auto; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
 .brand svg { width: 32px; height: 32px; border-radius: 8px; flex: none; }
 .menu { display: flex; align-items: center; gap: 6px; margin-left: auto; }
@@ -42,10 +44,6 @@
 .dd:hover .dd-panel, .dd:focus-within .dd-panel, .dd.open .dd-panel { display: block; }
 .dd-panel a { display: block; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 15px; }
 .dd-panel a:hover, .dd-panel a.on { background: var(--cobalt-soft); color: var(--cobalt-dark); }
-.burger { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
-.burger span, .burger span::before, .burger span::after { display: block; width: 18px; height: 2px; background: var(--ink); margin: auto; position: relative; border-radius: 2px; }
-.burger span::before, .burger span::after { content: ''; position: absolute; left: 0; }
-.burger span::before { top: -6px; } .burger span::after { top: 6px; }
 
 .top .brand, .top .brand:visited { color: var(--ink); }
 .top .menu a:not(.on):not(:hover), .top .menu a:visited:not(.on):not(:hover) { color: var(--ink-2); }
@@ -61,6 +59,7 @@
 .logoutbtn { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; margin-left: -16px; font: 600 14px var(--body); white-space: nowrap; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .logoutbtn:hover, .logoutbtn:focus-visible { background: var(--rose); border-color: var(--rose); color: #fff; }
 .logoutbtn svg { width: 17px; height: 17px; flex: none; }
+.logoutbtn span { pointer-events: none; }
 .nolog .logoutbtn, .logoutbtn[hidden] { display: none !important; }
 
 /* ---------- Barra inferior (lecciones, ejercicios y visor) ---------- */
@@ -76,6 +75,11 @@
 .pn .lm-pdf { background: none; border: 1px solid rgba(255, 255, 255, .45); }
 .pn .lm-pdf:hover, .pn .lm-pdf:focus-visible { background: #fff; color: var(--ink); border-color: #fff; }
 
+/* ---------- Barra de pestañas (móvil): Agenda · Lecciones · Ejercicios · Buscar ---------- */
+.tabbar { display: none; }
+.nolog .tabbar { display: none !important; }
+@media print { .tabbar { display: none !important; } }
+
 @media (max-width: 1040px) {
   .top .wrap { gap: 12px; }
   .logoutbtn { margin-left: 0; }
@@ -83,15 +87,44 @@
   .findbtn span, .findbtn kbd { display: none; }
 }
 @media (max-width: 900px) { .top .brand span { display: none; } }
+
+/* ---------- Móvil: aspecto de app ---------- */
 @media (max-width: 760px) {
-  .top .wrap { gap: 8px; }
-  .findbtn { margin: 0 0 0 auto; }
-  .burger { display: block; margin-left: 0; }
-  .menu { display: none; position: absolute; left: 0; right: 0; top: 64px; background: #fff; border-bottom: 1px solid var(--line); flex-direction: column; align-items: stretch; padding: 10px 20px 18px; margin: 0; max-height: calc(100vh - 64px); overflow: auto; }
-  .menu.open { display: flex; }
-  .dd > button { width: 100%; justify-content: space-between; cursor: default; font-weight: 700; color: var(--muted); pointer-events: none; }
-  .dd-panel { display: block; position: static; border: 0; box-shadow: none; padding: 0 0 6px 12px; }
-  .dd > button::after { display: none; }
+  :root { --tabh: calc(60px + env(safe-area-inset-bottom)); --toph: 54px; }
+  html { -webkit-tap-highlight-color: transparent; }
+  .top { background: rgba(255, 255, 255, .92); }
+  .top .wrap { gap: 8px; width: calc(100% - 32px); }
+  .top .brand { font-size: 18px; gap: 9px; }
+  .top .brand svg { width: 30px; height: 30px; }
+  .top .brand span { display: inline; }
+  .menu, .findbtn { display: none !important; }
+  .logoutbtn { margin-left: auto; width: 40px; min-height: 40px; padding: 0; justify-content: center; border-color: transparent; background: none; color: var(--muted); }
+  .logoutbtn svg { width: 21px; height: 21px; }
+  .logoutbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .logoutbtn:active { background: var(--rose-soft); color: var(--rose); }
+
+  .tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 1001;
+    padding: 5px max(6px, env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+    background: rgba(255, 255, 255, .94); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    border-top: 1px solid var(--line); box-shadow: 0 -6px 20px -16px rgba(16, 26, 58, .35); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px;
+    text-decoration: none; color: var(--muted); font: 600 12px/1.1 var(--body); letter-spacing: .01em; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .tabbar i { display: grid; place-items: center; width: 58px; height: 30px; border-radius: 15px; transition: background-color .25s cubic-bezier(.2, .8, .2, 1), transform .15s; }
+  .tabbar svg { width: 23px; height: 23px; }
+  .tabbar a[aria-current] { color: var(--cobalt-dark); font-weight: 700; }
+  .tabbar a[aria-current] i { background: var(--cobalt-soft); }
+  .tabbar a:active i { transform: scale(.9); }
+}
+@media (max-width: 760px) {
+  /* Barra de lección como barra de herramientas clara sobre las pestañas */
+  .pn { height: 54px; background: #fff; color: var(--ink); border-top: 1px solid var(--line); }
+  .pn a, .pn button, .pn span.off { color: var(--ink); }
+  .pn .l, .pn .r { flex: none; }
+  .pn .l, .pn .r { display: inline-grid; place-items: center; width: 42px; height: 40px; border-radius: 12px; background: var(--paper); font-size: 18px; }
+  .pn .c { color: var(--muted); font-weight: 600; }
+  .pn .lm-pdf { border-color: var(--line); }
+  .pn .lm-pdf:hover, .pn .lm-pdf:focus-visible { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pn .les:active, .pn .lm-pdf:active, .pn .l:active, .pn .r:active { transform: scale(.95); }
 }
 @media (max-width: 700px) {
   .pn { gap: 8px; padding: 0 12px; }
@@ -100,3 +133,4 @@
   .pn .l, .pn .r { min-width: 24px; }
 }
 @media (max-width: 420px) { .pn .c { visibility: hidden; flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .tabbar i { transition: none; } }

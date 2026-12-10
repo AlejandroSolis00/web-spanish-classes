@@ -116,6 +116,114 @@
         ],
         "createdAt": "2026-12-09T20:22:17.747Z",
         "reason": "Claude triage: kbd key-cap style in site.css (1px border + 2px bottom, radius 6px) is an intentional keyboard-key look, pre-existing since 250f964, not an accent stripe"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "supabase/functions/recordatorios/index.ts"
+        ],
+        "createdAt": "2026-12-09T20:40:39.978Z",
+        "reason": "Claude triage: HTML email body; Arial/Helvetica is the email-safe stack since most mail clients ignore web fonts"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "site.css"
+        ],
+        "createdAt": "2026-12-10T17:10:04.598Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "lecciones-beginner1.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.614Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "lecciones-beginner2.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.627Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "lecciones-intermediate1.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.640Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "lecciones-advanced.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.653Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "ejercicios-beginner1.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.666Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "ejercicios-beginner2.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.679Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "ejercicios-intermediate1.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.692Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "ejercicios-intermediate2.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.705Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "ejercicios-advanced1.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.717Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "ejercicios-advanced2.html"
+        ],
+        "createdAt": "2026-12-10T17:10:04.730Z",
+        "reason": "Claude triage: .tabs a lleva subrayado de 3px solo en escritorio (sin radio); en móvil (≤760px) el borde pasa a 1px en los 4 lados de la píldora redondeada, verificado en capturas"
       }
     ]
   }

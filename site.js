@@ -72,9 +72,12 @@
     }
   });
 
-  // ---------- Menú ----------
-  var burger = $('.burger'), menu = $('.menu');
-  if (burger) burger.addEventListener('click', function () { burger.setAttribute('aria-expanded', menu.classList.toggle('open')); });
+  // ---------- Menú y pestañas ----------
+  // Lecciones y Ejercicios vuelven al último nivel abierto (la pestaña recuerda dónde ibas, como en una app)
+  var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var here = $('#fileList') && $('#fileList').dataset.section;
+  if (here) try { localStorage.setItem('sc.tab.' + here.split('-')[0], here); } catch (e) {}
+  $$('.tabbar [data-tab]').forEach(function (a) { var v = lsGet('sc.tab.' + a.dataset.tab); if (v && /^[a-z0-9-]+$/.test(v)) a.href = v + '.html'; });
   $$('.dd > button').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); b.parentNode.classList.toggle('open'); }); });
   document.addEventListener('click', function () { $$('.dd.open').forEach(function (d) { d.classList.remove('open'); }); });
   var onTab = $('.tabs a.on'); if (onTab) onTab.parentNode.scrollLeft = onTab.offsetLeft - 20;

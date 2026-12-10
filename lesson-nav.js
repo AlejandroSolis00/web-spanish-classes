@@ -32,6 +32,8 @@
   // 1) Mismo aspecto que el resto del sitio: hojas comunes, estilo de las lecciones y la barra superior de header.js
   var sheet = function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = root + f; document.head.appendChild(l); };
   sheet('chrome.css'); sheet('leccion.css');
+  // Pantalla completa en el iPhone (la app instalada): el contenido llega hasta los bordes y las barras respetan las zonas seguras
+  var vp = $('meta[name=viewport]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
   document.body.classList.add('sc-doc');
   var hs = document.createElement('script'); hs.src = root + 'header.js';
   hs.onload = function () {
@@ -105,7 +107,7 @@
     relBtn.textContent = isLesson ? 'Practicar (' + rel.length + ')' : (rel.length > 1 ? 'Lecciones (' + rel.length + ')' : 'Ver la lección');
     relBtn.type = 'button'; relBtn.className = 'les';
     var pop = document.createElement('div'); pop.className = 'lm-pop';
-    pop.style.cssText = 'display:none;position:fixed;bottom:56px;left:50%;transform:translateX(-50%);width:min(520px,94vw);max-height:60vh;overflow:auto;background:#fff;color:#333;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);font:14px/1.3 Figtree,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;z-index:2147483646';
+    pop.style.cssText = 'display:none;position:fixed;bottom:calc(56px + var(--tabh, 0px));left:50%;transform:translateX(-50%);width:min(520px,94vw);max-height:60vh;overflow:auto;background:#fff;color:#333;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);font:14px/1.3 Figtree,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;z-index:2147483646';
     var h = document.createElement('div');
     h.textContent = isLesson ? 'Ejercicios de este tema' : 'Lección de este tema';
     h.style.cssText = 'padding:10px 14px;font-weight:700;color:#2547d0;border-bottom:1px solid #eee';
@@ -127,7 +129,7 @@
   ps.textContent = '.lm-printmeta{display:none}' +
     '@page{margin:16mm 14mm}' +
     '@media print{' +
-      '.top,.pn,.header_wrap,#sidebar,#ast_nextprev,#ast_related_wrap,.single_metainfo,.post_foot,.wp_link_pages,.footer_wrap,.lm-pop,.share_foot,.sharedby{display:none!important}' +
+      '.top,.pn,.tabbar,.header_wrap,#sidebar,#ast_nextprev,#ast_related_wrap,.single_metainfo,.post_foot,.wp_link_pages,.footer_wrap,.lm-pop,.share_foot,.sharedby{display:none!important}' +
       'html,body{background:#fff!important;padding:0!important;margin:0!important;color:#000;width:auto!important;min-width:0!important;overflow:visible!important}.thn_post_wrap{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;float:none!important}' +
       '.post_wrap,.layer_wrapper,#content,.center,.single_wrap,.single_post,.single_post_content{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;float:none!important;border:0!important;box-shadow:none!important;background:none!important}' +
       'h1.postitle{font-size:22pt!important;margin:0 0 4pt!important}' +

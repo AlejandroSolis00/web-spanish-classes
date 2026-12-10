@@ -1,7 +1,7 @@
 /* Lecciones y ejercicios guardados */
 body.sc-doc .header_wrap { display: none; }
 .pdfemb-viewer,.pdfemb-pagescontainer,.pdfemb-inner-div{width:100%!important;max-width:100%!important;height:auto!important}.pdfemb-the-canvas{width:100%!important;height:auto!important;aspect-ratio:746/966;display:block}
-body.sc-doc > .pn { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; }
+body.sc-doc > .pn { position: fixed; left: 0; right: 0; bottom: var(--tabh); z-index: 1000; }
 
 /* ---------- Página ---------- */
 body.sc-doc ::selection { background: var(--saffron); color: var(--ink); }
@@ -9,7 +9,7 @@ body.sc-doc #sidebar, body.sc-doc .footer_wrap { display: none !important; }
 
 @media screen {
   html body.sc-doc { background: var(--paper) !important; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  html body.sc-doc { padding: 0 0 56px !important; }
+  html body.sc-doc { padding: 0 0 calc(56px + var(--tabh)) !important; }
   body.sc-doc .post_wrap, body.sc-doc #content, body.sc-doc .center, body.sc-doc .single_wrap, body.sc-doc .single_post, body.sc-doc .single_post > div {
     float: none !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
   body.sc-doc .single_post_content, body.sc-doc #ast_nextprev, body.sc-doc #ast_related_wrap, body.sc-doc .post_foot {

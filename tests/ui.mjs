@@ -63,11 +63,14 @@ for (const width of [320, 390, 768, 1280]) {
       const out = top.querySelector('[data-logout]'), a = top.querySelector('.menu > a'), burger = top.querySelector('.burger');
       const vis = e => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
       const inside = e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth + .5; };
-      let menu = vis(a);
-      if (!menu && vis(burger)) { burger.click(); menu = vis(a); burger.click(); }
+      // En móvil el menú es la barra de pestañas de abajo (Agenda · Lecciones · Ejercicios · Buscar)
+      const tabs = [...document.querySelectorAll('.tabbar a')];
+      const menu = vis(a) || (tabs.length === 4 && tabs.every(vis) && tabs.every(inside));
+      const tabbar = document.querySelector('.tabbar'), tb = tabbar && tabbar.getBoundingClientRect();
       return {
         height: Math.round(top.getBoundingClientRect().height), brand: vis(top.querySelector('.brand')),
         out: vis(out) && inside(out), text: out && out.textContent.trim(), menu,
+        tabbar: !!tb && tb.width > 0 && Math.round(innerHeight - tb.bottom) === 0, current: (document.querySelector('.tabbar a[aria-current]') || {}).textContent || '',
         fits: [...top.querySelectorAll('.brand, .findbtn, .logoutbtn, .burger')].filter(vis).every(inside),
         font: getComputedStyle(a).fontFamily, loaded: [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Figtree' && f.status === 'loaded'),
         color: out && getComputedStyle(out).color,
@@ -81,7 +84,12 @@ for (const width of [320, 390, 768, 1280]) {
       ok(h.menu, at + ' menú inaccesible');
       ok(h.fits, at + ' la barra se sale');
       ok(h.brandColor === 'rgb(16, 26, 58)' && h.findWeight === '500' && h.menuSize === '15px 600', at + ' la barra no es igual que en el resto', [h.brandColor, h.findWeight, h.menuSize]);
-      ok(h.height === 65, at + ' altura de la barra', h.height);
+      ok(h.height === (width < 761 ? 55 : 65), at + ' altura de la barra', h.height);
+      if (width < 761) {
+        ok(h.tabbar, at + ' falta la barra de pestañas abajo');
+        const want = { listado: 'Lecciones', agenda: 'Agenda', leccion: 'Lecciones', ejercicio: 'Ejercicios', pdfemb: 'Ejercicios', colores: 'Ejercicios', visor: 'Ejercicios' }[name];
+        ok(h.current === want, at + ' pestaña activa', h.current);
+      }
       ok(h.font.startsWith('Figtree') && h.loaded, at + ' fuente Figtree', [h.font, h.loaded]);
       ok(h.color !== 'rgb(180, 40, 63)', at + ' cerrar sesión en rojo estando en reposo', h.color);
     }
@@ -139,7 +147,8 @@ for (const width of [320, 390, 768, 1280]) {
     if (name === 'leccion' || name === 'ejercicio' || name === 'visor') {
       const p = await ev(`(() => { const b = document.querySelector('.pn'); if (!b) return null; const s = getComputedStyle(b); const r = b.getBoundingClientRect();
         return { h: Math.round(r.height), bg: s.backgroundColor, font: s.fontFamily.split(',')[0], bottom: Math.round(innerHeight - r.bottom), fits: [...b.children].every(e => { const x = e.getBoundingClientRect(); return x.left >= 0 && x.right <= document.documentElement.clientWidth + .5; }) }; })()`);
-      ok(p && p.h === 56 && p.bg === 'rgb(16, 26, 58)' && p.font.includes('Figtree') && p.bottom === 0, at + ' barra inferior', p);
+      const tabh = await ev(`(() => { const t = document.querySelector('.tabbar'); return t && t.getClientRects().length ? Math.round(t.getBoundingClientRect().height) : 0; })()`);
+      ok(p && p.h === (width < 761 ? 54 : 56) && p.bg === (width < 761 ? 'rgb(255, 255, 255)' : 'rgb(16, 26, 58)') && p.font.includes('Figtree') && Math.abs(p.bottom - tabh) <= 1, at + ' barra inferior', [p, tabh]);
       ok(p && p.fits, at + ' la barra inferior se sale');
     }
   }

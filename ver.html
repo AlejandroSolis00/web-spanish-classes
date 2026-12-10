@@ -2,18 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>(function(){var p=location.pathname.split('/');var b=/github\.io$/.test(location.hostname)?'/'+p[1]+'/':'/';document.write('<base href="'+b+'">');})();</script>
 <script>(function(){var ok=false;try{for(var i=0;i<localStorage.length;i++)if(/^sb-.+-auth-token$/.test(localStorage.key(i)))ok=true}catch(e){}if(!ok)location.replace('index.html')})();</script>
 <title>Ejercicio · Spanish Classes</title>
 <link rel="stylesheet" href="chrome.css">
 <style>
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--body)}
+body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:var(--body);padding-bottom:var(--tabh);box-sizing:border-box}
 .vhead{flex:none;display:flex;align-items:center;gap:16px;width:min(1120px,100% - 40px);margin-inline:auto;min-height:52px}
 .vhead h1{flex:1;min-width:0;margin:0;font:750 18px/1.25 var(--display);letter-spacing:-.01em}
 .vhead a{flex:none;font-size:14px;font-weight:700;color:var(--cobalt-dark);background:var(--cobalt-soft);text-decoration:none;padding:9px 14px;border-radius:10px}
 .vhead a:hover{background:var(--cobalt);color:#fff}
+@media (max-width:760px){.vhead{width:calc(100% - 32px);gap:12px}.vhead h1{font-size:16px}.vhead a{padding:8px 12px;font-size:13px}}
 iframe{flex:1;min-height:0;width:100%;border:0;border-top:1px solid var(--line);background:#fff}
 </style>
 <link rel="manifest" href="manifest.webmanifest">

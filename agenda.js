@@ -79,8 +79,45 @@
   }
 
   // ---------- Vista ----------
-  var weekStart = monday(today());
+  var weekStart = monday(today()), selDay = today();   // selDay: el día abierto en la vista por día (móvil)
   var dialogOpen = false;
+  var inWeek = function (d) { return d >= weekStart && d <= addDays(weekStart, 6); };
+  var byTime = function (x, y) { return tm(x.time) - tm(y.time); };
+  var initials = function (n) { return String(n).trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase() || '?'; };
+
+  // Lo último que se dio a un alumno y la siguiente lección o ejercicio en HTML del mismo listado
+  function progress(id) {
+    var l = lastMat(id), nx = null;
+    if (l) for (var j = l.i + 1; j < l.sec.items.length; j++) if (l.sec.items[j].type === 'html') { nx = l.sec.items[j]; break; }
+    return { last: l && l.it, next: nx };
+  }
+  // Clases de un día como tarjetas: hora, alumno, estado y el material (va en / sigue / de esta clase)
+  function dayList(d, week) {
+    var items = week.filter(function (c) { return c.date === d; }).sort(byTime);
+    if (!items.length) return '<div class="ag-free"><p>Sin clases este día.</p><button type="button" class="btn btn-ghost" data-new="' + d + '">Agregar una clase</button></div>';
+    var t = today(), nm = nowMin(), next = true;
+    return '<ul class="ag-items">' + items.map(function (c) {
+      var st = student(c.student) || { name: '(alumno eliminado)', hue: 0 }, a = tm(c.time), b = endOf(c), tag = '';
+      if (c.status === 'dada') tag = '<em class="tag t-done">Dada</em>';
+      else if (c.status !== 'programada') tag = '<em class="tag t-off">' + (c.status === 'descartada' ? 'Descartada' : 'Cancelada') + '</em>';
+      else if (d === t && nm >= a && nm < b) tag = '<em class="tag t-now">Ahora</em>';
+      else if (isPast(c)) tag = '<em class="tag t-pend">Por confirmar</em>';
+      else if (d === t && next) { tag = '<em class="tag t-soon">Próxima</em>'; next = false; }
+      var pr = st.id ? progress(st.id) : {}, z = c.status === 'programada' && !isPast(c) && safeUrl(st.zoom), mat = (c.material || []).map(function (h) { return byHref[h]; }).filter(Boolean), extra = '';
+      if (mat.length) extra += '<span><b>Esta clase</b> ' + mat.map(function (m) { return '<a href="' + matUrl(m.it) + '">' + esc(m.it.text.split(':')[0]) + '</a>'; }).join(', ') + '</span>';
+      else {
+        if (pr.last) extra += '<span><b>Va en</b> <a href="' + matUrl(pr.last) + '">' + esc(pr.last.text) + '</a></span>';
+        if (pr.next && c.status === 'programada') extra += '<span><b>Sigue</b> <a href="' + matUrl(pr.next) + '">' + esc(pr.next.text) + '</a></span>';
+      }
+      var meta = [st.level, c.dur + ' min', c.moved ? 'reagendada' : '', sentAt(c) ? 'aviso enviado ' + sentAt(c) : ''].filter(Boolean).join(' · ');
+      return '<li class="ag-item st-' + c.status + (clashes(c).length ? ' clash' : '') + '" style="--h:' + st.hue + '">' +
+        '<button type="button" class="ag-open" data-id="' + c.id + '" aria-label="' + esc(st.name + ', ' + c.time + ' a ' + ft(b) + ', ' + STATUS[c.status]) + '">' +
+        '<span class="when"><b>' + c.time + '</b><small>' + ft(b) + '</small></span><span class="av" aria-hidden="true">' + esc(initials(st.name)) + '</span>' +
+        '<span class="who"><b>' + esc(st.name) + '</b><small>' + esc(meta) + '</small></span>' + tag + '</button>' +
+        (z ? '<a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a>' : '') +
+        (extra ? '<div class="ag-mat">' + extra + '</div>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
 
   function render() {
     ensureWeek(weekStart); save();
@@ -118,21 +155,19 @@
       html += '</div>';
     });
     html += '</div>';
-    // Lista por día (móvil)
-    html += '<div class="ag-list">';
+    // Vista por día (móvil): tira de la semana + las clases del día elegido
+    if (!inWeek(selDay)) selDay = addDays(weekStart, wd(selDay));
+    html += '<div class="ag-mobile"><div class="ag-strip" role="tablist" aria-label="Días de la semana">';
     days.forEach(function (d, k) {
-      var items = week.filter(function (c) { return c.date === d; }).sort(function (x, y) { return tm(x.time) - tm(y.time); });
-      html += '<section class="ag-day' + (d === t ? ' today' : '') + '"><h3>' + DAYS_L[k] + ' <small>' + short(d) + '</small><button type="button" class="ag-add" data-new="' + d + '" aria-label="Nueva clase el ' + DAYS_L[k] + '">+</button></h3>';
-      if (!items.length) html += '<p class="ag-none">Sin clases</p>';
-      items.forEach(function (c) {
-        var st = student(c.student) || { name: '(alumno eliminado)', hue: 0 };
-        html += '<button type="button" class="li st-' + c.status + (clashes(c).length ? ' clash' : '') + (c.status === 'programada' && isPast(c) ? ' pend' : '') + '" data-id="' + c.id + '" style="--h:' + st.hue + '"><b>' + c.time + '–' + ft(endOf(c)) + '</b><span>' + esc(st.name) + '</span><em>' + STATUS[c.status] + (c.moved ? ' · reagendada' : '') + (sentAt(c) ? ' · aviso enviado' : '') + '</em></button>';
-      });
-      html += '</section>';
+      var on = week.filter(function (c) { return c.date === d && c.status !== 'descartada'; }).sort(byTime);
+      html += '<button type="button" role="tab" class="ag-sday' + (d === t ? ' today' : '') + '" data-day="' + d + '" aria-selected="' + (d === selDay) + '" aria-label="' + DAYS_L[k] + ' ' + short(d) + ': ' + (on.length ? on.length + (on.length === 1 ? ' clase' : ' clases') : 'sin clases') + '">' +
+        '<span>' + DAYS[k] + '</span><b>' + pd(d).getDate() + '</b><i class="ag-dots">' + on.slice(0, 3).map(function (c) { return '<i style="--h:' + (student(c.student) || { hue: 0 }).hue + '"></i>'; }).join('') + '</i></button>';
     });
-    html += '</div>';
+    html += '</div><section class="ag-dayview" aria-live="polite"><h3>' + (selDay === t ? 'Hoy, ' + DAYS_L[wd(selDay)].toLowerCase() : DAYS_L[wd(selDay)]) + ' <small>' + short(selDay) + '</small></h3>' + dayList(selDay, week) + '</section></div>';
+    // Pantallas anchas: «Hoy» con el material de cada alumno, sobre la rejilla
+    if (inWeek(t) && week.some(function (c) { return c.date === t; })) html = '<section class="ag-hoy"><h3>Hoy <small>' + DAYS_L[wd(t)].toLowerCase() + ' ' + short(t) + '</small></h3>' + dayList(t, week) + '</section>' + html;
     root.innerHTML = html;
-    if (!db.students.length) root.insertAdjacentHTML('afterbegin', '<p class="ag-empty">Empieza agregando a tus alumnos con el botón <b>Alumnos</b>; después podrás programar sus clases.</p>');
+    if (!db.students.length) root.insertAdjacentHTML('afterbegin', '<div class="ag-empty"><p>Empieza agregando a tus alumnos; después podrás programar sus clases.</p><button type="button" class="btn btn-primary" data-students>Agregar alumnos</button></div>');
     renderPending();
   }
 
@@ -242,7 +277,7 @@
       var s = { id: uid('s'), student: f.student, wd: wd(f.date), time: f.time, dur: f.dur, start: f.date, until: $('cUntil').value || null, skips: [] };
       db.series.push(s); ensureRange(f.date, addDays(today(), 28) > f.date ? addDays(today(), 28) : f.date);
     } else db.classes.push({ id: uid('c'), student: f.student, date: f.date, time: f.time, dur: f.dur, status: 'programada' });
-    weekStart = monday(f.date);
+    weekStart = monday(f.date); selDay = f.date;
   }
   function saveEdit(f) {
     var c = editing, s = c.series && serie(c.series), scope = f.forceOne ? 'one' : document.querySelector('input[name=cScope]:checked').value;
@@ -259,7 +294,7 @@
       if (c.date !== f.date || c.time !== f.time) { if (!c.moved) c.moved = { date: c.date, time: c.time }; else if (c.moved.date === f.date && c.moved.time === f.time) delete c.moved; }
       c.notes = f.notes; c.material = f.material;
       c.student = f.student; c.date = f.date; c.time = f.time; c.dur = f.dur; c.status = f.status; }
-    weekStart = monday(f.date);
+    weekStart = monday(f.date); selDay = f.date;
   }
   function arm(btn, key, label) {
     if (delArm && delArm.key === key) return true;
@@ -335,6 +370,9 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-id]');
     if (b) { openClass(cls(b.dataset.id)); return; }
+    var dy = e.target.closest('[data-day]');
+    if (dy) { selDay = dy.dataset.day; render(); var sel = root.querySelector('[data-day="' + selDay + '"]'); if (sel) sel.focus(); return; }
+    if (e.target.closest('[data-students]')) { openStudents(); return; }
     var n = e.target.closest('[data-new]');
     if (n) { openClass(null, n.dataset.new); return; }
     var col = e.target.closest('.ag-col');
@@ -347,13 +385,26 @@
     var b = e.target.closest('[data-set]'); if (!b) return;
     cls(b.dataset.set).status = b.dataset.st; save(); render();
   });
-  $('agPrev').addEventListener('click', function () { weekStart = addDays(weekStart, -7); render(); });
-  $('agNext').addEventListener('click', function () { weekStart = addDays(weekStart, 7); render(); });
-  $('agToday').addEventListener('click', function () { weekStart = monday(today()); render(); });
-  $('agNew').addEventListener('click', function () { openClass(null, today() >= weekStart && today() <= addDays(weekStart, 6) ? today() : weekStart); });
+  $('agPrev').addEventListener('click', function () { weekStart = addDays(weekStart, -7); selDay = addDays(selDay, -7); render(); });
+  $('agNext').addEventListener('click', function () { weekStart = addDays(weekStart, 7); selDay = addDays(selDay, 7); render(); });
+  $('agToday').addEventListener('click', function () { weekStart = monday(today()); selDay = today(); render(); });
+  $('agNew').addEventListener('click', function () { openClass(null, inWeek(selDay) ? selDay : weekStart); });
+  // Deslizar sobre las clases del día cambia de día (como en el calendario del teléfono)
+  var touch = null;
+  root.addEventListener('touchstart', function (e) { touch = e.target.closest('.ag-dayview') && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  root.addEventListener('touchend', function (e) {
+    if (!touch) return; var p = e.changedTouches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y; touch = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
+    selDay = addDays(selDay, dx < 0 ? 1 : -1); if (!inWeek(selDay)) weekStart = monday(selDay);
+    render(); var v = root.querySelector('.ag-dayview'); if (v) v.classList.add(dx < 0 ? 'from-r' : 'from-l');
+  }, { passive: true });
   $('agStudents').addEventListener('click', openStudents);
   document.addEventListener('keydown', function (e) {
     if (dialogOpen || e.target.closest('input, select, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest('.ag-strip') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault(); selDay = addDays(selDay, e.key === 'ArrowLeft' ? -1 : 1); if (!inWeek(selDay)) weekStart = monday(selDay);
+      render(); var f = root.querySelector('[data-day="' + selDay + '"]'); if (f) f.focus(); return;
+    }
     if (e.key === 'ArrowLeft') $('agPrev').click(); else if (e.key === 'ArrowRight') $('agNext').click();
   });
   setInterval(function () { if (!dialogOpen) render(); }, 60000);
@@ -407,7 +458,7 @@
     history.replaceState(null, '', location.pathname);
     var p = k.split('|'), c = db.classes.filter(function (o) { return o.student === p[0] && o.date === p[1] && o.time === p[2]; })[0];
     if (!c) return;
-    weekStart = monday(c.date); render(); openClass(c);
+    weekStart = monday(c.date); selDay = c.date; render(); openClass(c);
   }
 
   // ---------- Respaldo ----------
@@ -436,7 +487,7 @@
   // ---------- Sesión y sincronización ----------
   var SYNC = { saving: 'Guardando…', saved: 'Guardado en la nube', offline: 'Sin conexión: guardado solo en este navegador; se enviará al volver internet', conflict: 'Los datos cambiaron en otro dispositivo. Recarga la página antes de seguir.' };
   SC.onStatus(function (st) { var e = $('agSync'); e.textContent = SYNC[st] || ''; e.className = st; if (st === 'conflict') e.insertAdjacentHTML('beforeend', ' <button type="button" class="btn btn-ghost" onclick="location.reload()">Recargar</button>'); });
-  function show(which) { $('agLoad').hidden = which !== 'load'; $('agLogin').hidden = which !== 'login'; $('agApp').hidden = which !== 'app'; }
+  function show(which) { $('agLoad').hidden = which !== 'load'; $('agLogin').hidden = which !== 'login'; $('agApp').hidden = $('agActs').hidden = which !== 'app'; }
   function start(r) {
     db = norm(r.data || { v: 1, seq: 1, students: [], classes: [], series: [] });
     if (TZ && db.settings.tz !== TZ) { db.settings.tz = TZ; save(); }  // el servidor usa esta zona para avisar 4 h antes

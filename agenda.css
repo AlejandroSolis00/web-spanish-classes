@@ -56,13 +56,16 @@
 .pend { outline: 2px dashed #d99a00; outline-offset: -2px; }
 .clash { outline: 2px solid var(--rose); outline-offset: -2px; }
 
-/* ---------- Clases de un día como tarjetas (Hoy en pantallas anchas; vista por día en móvil) ---------- */
+/* ---------- Clases de un día como tarjetas (Próximas clases en pantallas anchas; vista por día en móvil) ---------- */
 .ag-mobile { display: none; }
 .ag-hoy { margin-bottom: 24px; }
 .ag-hoy h3, .ag-dayview h3 { font: 750 20px/1.2 var(--display); letter-spacing: -.01em; margin: 0 2px 10px; display: flex; align-items: baseline; gap: 8px; }
 .ag-hoy h3 small, .ag-dayview h3 small { font: 500 14px var(--body); color: var(--muted); letter-spacing: 0; }
 .ag-hoy .ag-items { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 .ag-hoy .ag-items { align-items: start; }
+.ag-up-day + .ag-up-day { margin-top: 18px; }
+.ag-up-day h4 { font: 700 15px/1.2 var(--body); margin: 0 2px 8px; display: flex; align-items: baseline; gap: 6px; }
+.ag-up-day h4 small { font: 500 13px var(--body); color: var(--muted); }
 .ag-items { list-style: none; display: grid; gap: 10px; }
 .ag-item { background: #fff; border: 1px solid var(--line); border-radius: 16px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 26, 58, .04); }
 .ag-open { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 64px; padding: 12px 14px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -119,6 +122,8 @@
 
 @media (max-width: 760px) {
   .ag-grid, .ag-hoy { display: none; }
+  .ag-hoy.ag-up-m { display: block; margin: 28px 0 0; }
+  .ag-up-m .ag-items { grid-template-columns: minmax(0, 1fr); }
   .ag-mobile { display: block; }
 
   /* Cabecera: título grande y acciones a la derecha; «Nueva clase» flota sobre las pestañas */

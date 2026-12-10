@@ -124,6 +124,19 @@
     }).join('') + '</ul>';
   }
 
+  // «Próximas clases» (pantallas anchas): hoy completo y, después, cada día con clases por delante
+  // En móvil va debajo de la vista por día y se salta el día que ya está abierto (skip)
+  function upcoming(t, skip) {
+    var mn = addDays(t, 1), up = db.classes.filter(function (c) { return c.date === t || (c.date > t && c.status !== 'descartada'); }), days = [];
+    up.forEach(function (c) { if (days.indexOf(c.date) < 0 && c.date !== skip) days.push(c.date); });
+    if (!days.length) return '';
+    days.sort();
+    return '<section class="ag-hoy' + (skip ? ' ag-up-m' : '') + '"><h3>Próximas clases <small>' + up.filter(function (c) { return c.status === 'programada' && !isPast(c); }).length + ' por dar</small></h3>' + days.map(function (d) {
+      var lbl = d === t ? 'Hoy, ' + DAYS_L[wd(d)].toLowerCase() : d === mn ? 'Mañana, ' + DAYS_L[wd(d)].toLowerCase() : DAYS_L[wd(d)];
+      return '<div class="ag-up-day"><h4>' + lbl + ' <small>' + short(d) + (pd(d).getFullYear() !== pd(t).getFullYear() ? ' ' + pd(d).getFullYear() : '') + '</small></h4>' + dayList(d, up) + '</div>';
+    }).join('') + '</section>';
+  }
+
   function render() {
     ensureWeek(weekStart); save();
     var days = [], i;
@@ -168,10 +181,10 @@
       html += '<button type="button" role="tab" class="ag-sday' + (d === t ? ' today' : '') + '" data-day="' + d + '" aria-selected="' + (d === selDay) + '" aria-label="' + DAYS_L[k] + ' ' + short(d) + ': ' + (on.length ? on.length + (on.length === 1 ? ' clase' : ' clases') : 'sin clases') + '">' +
         '<span>' + DAYS[k] + '</span><b>' + pd(d).getDate() + '</b><i class="ag-dots">' + on.slice(0, 3).map(function (c) { return '<i style="--h:' + (student(c.student) || { hue: 0 }).hue + '"></i>'; }).join('') + '</i></button>';
     });
-    html += '</div><section class="ag-dayview" aria-live="polite"><h3>' + (selDay === t ? 'Hoy, ' + DAYS_L[wd(selDay)].toLowerCase() : DAYS_L[wd(selDay)]) + ' <small>' + short(selDay) + '</small></h3>' + dayList(selDay, week) + '</section></div>';
-    // Pantallas anchas: «Hoy» con el material de cada alumno, sobre la rejilla
+    html += '</div><section class="ag-dayview" aria-live="polite"><h3>' + (selDay === t ? 'Hoy, ' + DAYS_L[wd(selDay)].toLowerCase() : DAYS_L[wd(selDay)]) + ' <small>' + short(selDay) + '</small></h3>' + dayList(selDay, week) + '</section>' + upcoming(t, selDay) + '</div>';
+    // Pantallas anchas: «Próximas clases» con el material de cada alumno, sobre la rejilla
     // va encima de la navegación de semana: la navegación queda pegada a la rejilla que controla
-    $('agHoy').innerHTML = inWeek(t) && week.some(function (c) { return c.date === t; }) ? '<section class="ag-hoy"><h3>Hoy <small>' + DAYS_L[wd(t)].toLowerCase() + ' ' + short(t) + '</small></h3>' + dayList(t, week) + '</section>' : '';
+    $('agHoy').innerHTML = upcoming(t);
     root.innerHTML = html;
     if (!db.students.length) root.insertAdjacentHTML('afterbegin', '<div class="ag-empty"><p>Empieza agregando a tus alumnos; después podrás programar sus clases.</p><button type="button" class="btn btn-primary" data-students>Agregar alumnos</button></div>');
     renderPending();

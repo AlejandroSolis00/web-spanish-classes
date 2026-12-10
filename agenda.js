@@ -69,6 +69,8 @@
 
   // ---------- Contacto ----------
   function waUrl(n) { var d = String(n || '').replace(/\D/g, ''); return d ? 'https://wa.me/' + d : ''; }
+  // Mensaje listo para WhatsApp con el link de Zoom: al número del alumno si lo tiene; si no, WhatsApp pide elegir el contacto
+  function waShare(st, z) { var d = String(st.whats || '').replace(/\D/g, ''); return 'https://wa.me/' + d + '?text=' + encodeURIComponent('Hola ' + String(st.name).trim().split(/\s+/)[0] + ', te veo más tarde. ' + z); }
   function safeUrl(u) { u = String(u || '').trim(); if (!u) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s]+$/i.test(u) ? u : ''; }
 
   // ---------- Choques ----------
@@ -114,7 +116,7 @@
         '<button type="button" class="ag-open" data-id="' + c.id + '" aria-label="' + esc(st.name + ', ' + c.time + ' a ' + ft(b) + ', ' + STATUS[c.status]) + '">' +
         '<span class="when"><b>' + c.time + '</b><small>' + ft(b) + '</small></span><span class="av" aria-hidden="true">' + esc(initials(st.name)) + '</span>' +
         '<span class="who"><b>' + esc(st.name) + '</b><small>' + esc(meta) + '</small></span>' + tag + '</button>' +
-        (z ? '<a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a>' : '') +
+        (z ? '<span class="ag-acts"><a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a><a class="ag-wa-btn" href="' + esc(waShare(st, z)) + '" target="_blank" rel="noopener" aria-label="' + esc('Enviar el link de Zoom a ' + st.name + ' por WhatsApp') + '">WhatsApp</a></span>' : '') +
         (extra ? '<div class="ag-mat">' + extra + '</div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
@@ -208,7 +210,7 @@
     $('cStudentW').hidden = false; $('cInfo').hidden = true;
     $('cNotesW').hidden = !c; $('cNotes').value = c && c.notes || ''; matSel = (c && c.material || []).filter(function (h) { return byHref[h]; }); $('cMatQ').value = ''; $('cMatRes').hidden = true; renderMat();
     var zs = c && student(c.student), zu = zs && safeUrl(zs.zoom), sa = c && sentAt(c); $('cZoom').hidden = !zu && !sa;
-    $('cZoom').innerHTML = (zu ? '<a class="btn btn-ghost" href="' + esc(zu) + '" target="_blank" rel="noopener">Abrir reunión de Zoom</a>' : '') + (sa ? '<span class="sent">✉ Recordatorio enviado a ' + esc(zs.email || 'el alumno') + ' a las ' + sa + '</span>' : '');
+    $('cZoom').innerHTML = (zu ? '<a class="btn btn-ghost" href="' + esc(zu) + '" target="_blank" rel="noopener">Abrir reunión de Zoom</a><a class="btn btn-ghost btn-wa" href="' + esc(waShare(zs, zu)) + '" target="_blank" rel="noopener">Enviar link por WhatsApp</a>' : '') + (sa ? '<span class="sent">✉ Recordatorio enviado a ' + esc(zs.email || 'el alumno') + ' a las ' + sa + '</span>' : '');
     var wk = c ? weekClasses(c) : [];
     $('cResched').hidden = !c || c.status === 'dada';
     $('cDisc').hidden = !c || c.status !== 'programada';

@@ -335,42 +335,55 @@
 
   // ---------- Diálogo de alumnos ----------
   var ds = $('dlgStud'), editStud = null;
-  function openStudents() { dialogOpen = true; renderStud(); resetStudForm(); ds.showModal(); }
+  // Dos vistas: la lista (lo esencial de cada alumno) y el formulario para agregar o editar uno
+  function studView(form) { $('sListV').hidden = form; $('fStud').hidden = !form; ds.scrollTop = 0; }
+  function openStudents() { dialogOpen = true; renderStud(); if (db.students.length) studView(false); else studForm(null); if (!ds.open) ds.showModal(); }
   function lastMat(id) {
     var cs = db.classes.filter(function (c) { return c.student === id && c.status === 'dada' && c.material && c.material.length; }).sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? 1 : -1; });
     if (!cs.length) return null;
     var ms = cs[0].material.map(function (h) { return byHref[h]; }).filter(Boolean);
     return ms.filter(function (m) { return m.sec.kind === 'Lección'; }).pop() || ms[ms.length - 1] || null;
   }
+  function studRow(s) {
+    var n = db.classes.filter(function (c) { return c.student === s.id && c.status === 'dada'; }).length, lm = lastMat(s.id);
+    var sub = [s.level, lm ? 'va en ' + lm.it.text.split(':')[0] : n ? n + (n === 1 ? ' clase dada' : ' clases dadas') : 'sin clases aún'].filter(Boolean).join(' · ');
+    return '<li><button type="button" class="srow' + (s.archived ? ' arch' : '') + '" data-edit="' + s.id + '" style="--h:' + s.hue + '"><span class="av" aria-hidden="true">' + esc(initials(s.name)) + '</span>' +
+      '<span class="nm"><b>' + esc(s.name) + '</b><small>' + esc(sub) + '</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>';
+  }
   function renderStud() {
-    var l = $('sList');
-    if (!db.students.length) { l.innerHTML = '<li class="none">Aún no hay alumnos.</li>'; return; }
-    l.innerHTML = db.students.map(function (s) {
-      var n = db.classes.filter(function (c) { return c.student === s.id && c.status === 'dada'; }).length;
-      return '<li class="' + (s.archived ? 'arch' : '') + '"><span class="dot" style="--h:' + s.hue + '"></span><span class="nm"><b>' + esc(s.name) + '</b><small>' + (s.level ? esc(s.level) + ' · ' : '') + n + (n === 1 ? ' clase dada' : ' clases dadas') + (s.archived ? ' · archivado' : '') + (lastMat(s.id) ? ' · va en: ' + esc(lastMat(s.id).it.text.split(':')[0]) : '') + '</small>' + contact(s) + '</span>' +
-        '<button type="button" class="btn btn-ghost" data-edit="' + s.id + '">Editar</button><button type="button" class="btn btn-ghost" data-arch="' + s.id + '">' + (s.archived ? 'Reactivar' : 'Archivar') + '</button></li>';
-    }).join('');
+    var byName = function (a, b) { return a.name.localeCompare(b.name, 'es'); };
+    var act = db.students.filter(function (s) { return !s.archived; }).sort(byName), arch = db.students.filter(function (s) { return s.archived; }).sort(byName);
+    $('sCount').textContent = act.length ? act.length + (act.length === 1 ? ' activo' : ' activos') : '';
+    $('sList').innerHTML = act.length ? act.map(studRow).join('') : '<li class="none">Aún no hay alumnos activos.</li>';
+    $('sArchW').innerHTML = arch.length ? '<details class="sarch"><summary>Archivados (' + arch.length + ')</summary><ul class="slist">' + arch.map(studRow).join('') + '</ul></details>' : '';
   }
-  function contact(s) {
-    var w = waUrl(s.whats), z = safeUrl(s.zoom), a = [];
-    if (s.email) a.push('<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>');
-    if (w) a.push('<a href="' + w + '" target="_blank" rel="noopener">WhatsApp ' + esc(s.whats) + '</a>');
-    if (z) a.push('<a href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a>');
-    return a.length ? '<span class="ct">' + a.join('') + '</span>' : '';
+  function studForm(s) {
+    editStud = s || null;
+    var lv = s && s.level || '', sel = $('sLevel');  // un nivel que ya no está en la lista se conserva
+    if (lv && ![].some.call(sel.options, function (o) { return o.value === lv; })) sel.add(new Option(lv, lv));
+    $('sName').value = s ? s.name : ''; sel.value = lv; $('sEmail').value = s && s.email || ''; $('sWhats').value = s && s.whats || ''; $('sZoom').value = s && s.zoom || '';
+    $('sErr').hidden = true; $('sFormTitle').textContent = s ? 'Editar alumno' : 'Nuevo alumno';
+    $('sMore').hidden = !s; resetArch();
+    $('sBack').textContent = db.students.length ? 'Volver' : 'Cerrar';
+    studView(true);
+    if (!s && window.matchMedia('(hover: hover)').matches) $('sName').focus();
   }
-  function resetStudForm() { editStud = null; $('sName').value = ''; $('sLevel').value = ''; $('sEmail').value = ''; $('sWhats').value = ''; $('sZoom').value = ''; $('sErr').hidden = true; $('sFormTitle').textContent = 'Nuevo alumno'; $('sNameW').hidden = false; }
-  $('sList').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.edit) { var s = student(b.dataset.edit); editStud = s; $('sName').value = s.name; $('sLevel').value = s.level || ''; $('sEmail').value = s.email || ''; $('sWhats').value = s.whats || ''; $('sZoom').value = s.zoom || ''; $('sErr').hidden = true; $('sFormTitle').textContent = 'Editar alumno'; $('sName').focus(); }
-    if (b.dataset.arch) {
-      var st = student(b.dataset.arch); st.archived = !st.archived;
-      if (st.archived) db.classes = db.classes.filter(function (c) { return !(c.student === st.id && c.status === 'programada' && !isPast(c)); });
-      save(); renderStud();
-    }
+  var archArm = null;
+  function resetArch() { clearTimeout(archArm); archArm = null; var b = $('sArch'); b.classList.remove('arm', 'danger'); b.textContent = editStud && editStud.archived ? 'Reactivar alumno' : 'Archivar alumno'; }
+  $('sArch').addEventListener('click', function () {
+    var st = editStud, b = this; if (!st) return;
+    if (!st.archived && !archArm) { b.textContent = '¿Seguro? Se quitan sus clases futuras'; b.classList.add('danger', 'arm'); archArm = setTimeout(resetArch, 4000); return; }
+    st.archived = !st.archived;
+    if (st.archived) db.classes = db.classes.filter(function (c) { return !(c.student === st.id && c.status === 'programada' && !isPast(c)); });
+    save(); renderStud(); studView(false);
   });
+  function onStudList(e) { var b = e.target.closest('[data-edit]'); if (b) studForm(student(b.dataset.edit)); }
+  $('sList').addEventListener('click', onStudList); $('sArchW').addEventListener('click', onStudList);
+  $('sAdd').addEventListener('click', function () { studForm(null); });
+  $('sBack').addEventListener('click', function () { if (db.students.length) { renderStud(); studView(false); } else ds.close(); });
   $('fStud').addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = $('sName').value.trim(); if (!name) { $('sName').focus(); return; }
+    var name = $('sName').value.trim(); if (!name) { $('sErr').textContent = 'Escribe el nombre del alumno.'; $('sErr').hidden = false; $('sName').focus(); return; }
     var email = $('sEmail').value.trim(), whats = $('sWhats').value.trim(), zoom = $('sZoom').value.trim(), err = $('sErr');
     if (email && !$('sEmail').checkValidity()) { err.textContent = 'El correo no parece válido.'; err.hidden = false; $('sEmail').focus(); return; }
     if (whats && waUrl(whats).length < 21) { err.textContent = 'Escribe el WhatsApp con código de país, por ejemplo +52 55 1234 5678.'; err.hidden = false; $('sWhats').focus(); return; }
@@ -379,9 +392,8 @@
     if (st) { st.name = name; st.level = $('sLevel').value; }
     else { st = { id: uid('a'), name: name, level: $('sLevel').value, hue: (db.students.length * 47 + 205) % 360, archived: false }; db.students.push(st); }
     st.email = email; st.whats = whats; st.zoom = zoom ? safeUrl(zoom) : '';
-    save(); renderStud(); resetStudForm(); $('sName').focus();
+    save(); renderStud(); studView(false);
   });
-  $('sReset').addEventListener('click', resetStudForm);
   $('sClose').addEventListener('click', function () { ds.close(); });
   ds.addEventListener('close', function () { dialogOpen = false; render(); });
 

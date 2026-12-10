@@ -269,7 +269,15 @@
   document.addEventListener('focusin', function (e) {
     var f = e.target;
     if (!f.matches || !f.matches('input:not([type=checkbox]):not([type=radio]), select, textarea') || !f.closest('dialog, .pal')) return;
-    // Tras la animación del teclado, el campo queda en el centro de lo que se ve
-    setTimeout(function () { if (document.activeElement === f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 320);
+    // Tras la animación del teclado, el campo queda en el centro de lo que se ve. Se desplaza solo la hoja
+    // (no scrollIntoView: en iPhone también mueve la página de fondo y la hoja deja de poder desplazarse)
+    setTimeout(function () {
+      if (document.activeElement !== f) return;
+      var box = f.closest('dialog, .pal-body'); if (!box || box.scrollHeight <= box.clientHeight) return;
+      var br = box.getBoundingClientRect(), fr = f.getBoundingClientRect();
+      var top = Math.max(br.top, vv.offsetTop), bottom = Math.min(br.bottom, vv.offsetTop + vv.height);
+      if (fr.top >= top + 8 && fr.bottom <= bottom - 72) return;  // ya se ve entero (72: la barra de botones)
+      box.scrollTo({ top: box.scrollTop + fr.top - (top + bottom) / 2 + fr.height / 2, behavior: 'smooth' });
+    }, 320);
   });
 })();

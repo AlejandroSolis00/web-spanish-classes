@@ -1,5 +1,5 @@
 // Recordatorios por correo: cada 10 minutos (pg_cron) revisa la agenda de cada maestro y,
-// a cada alumno con clase programada dentro de las próximas 4 horas, le envía un correo
+// a cada alumno con clase programada dentro de las próximas 4 horas (salvo los desmarcados en el panel), le envía un correo
 // desde el Gmail del maestro con la hora y su link de Zoom. Nunca envía dos veces el mismo aviso.
 //
 // Secretos (Supabase → Edge Functions → Secrets):
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const nowM = wallMinutes(now.date, now.time), students = new Map((a.students || []).map((s) => [s.id, s]));
     for (const c of upcoming(a, now.date)) {
       const st = students.get(c.student), left = wallMinutes(c.date, c.time) - nowM;
-      if (!st || st.archived || !st.email || left <= 0 || left > HOURS_BEFORE * 60) continue;
+      if (!st || st.archived || st.noMail || !st.email || left <= 0 || left > HOURS_BEFORE * 60) continue;
       const key = `${c.student}|${c.date}|${c.time}`, label = `${st.name} ${c.date} ${c.time}`;
       if (dry) { result.pendientes.push(label); continue; }
       // Se reserva el aviso antes de enviar: si ya existía, otro ciclo lo envió

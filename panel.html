@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Panel de control · Spanish Classes</title>
+<meta name="description" content="Recordatorios por correo y cuentas de la app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="agenda.css">
+<link rel="stylesheet" href="panel.css">
+<script>(function(){var ok=false;try{for(var i=0;i<localStorage.length;i++)if(/^sb-.+-auth-token$/.test(localStorage.key(i)))ok=true}catch(e){}if(!ok){var p=location.pathname.split('/').pop()||'index.html';location.replace('index.html?next='+encodeURIComponent(p))}})();</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/app/icon-192.png">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clases">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top"><div class="wrap"><a class="brand" href="index.html"><svg viewBox='0 0 96 96' aria-hidden='true'><rect width='96' height='96' fill='#2547d0'/><path d='M48 6c10 14 24 14 42 0-14 18-14 32 0 42-14 10-14 24 0 42-18-14-32-14-42 0-10-14-24-14-42 0 14-18 14-32 0-42 14-10 14-24 0-42 18 14 32 14 42 0z' fill='#fff' fill-opacity='.22'/><circle cx='48' cy='48' r='13' fill='#f6b92b'/></svg><span>Spanish Classes</span></a><nav class="menu" aria-label="Principal"><a href="agenda.html">Agenda</a><div class="dd"><button type="button">Lecciones</button><div class="dd-panel"><a href="lecciones-beginner1.html">Beginner I</a><a href="lecciones-beginner2.html">Beginner II</a><a href="lecciones-intermediate1.html">Intermediate I</a><a href="lecciones-advanced.html">Advanced</a></div></div><div class="dd"><button type="button">Ejercicios</button><div class="dd-panel"><a href="ejercicios-beginner1.html">Beginner I</a><a href="ejercicios-beginner2.html">Beginner II</a><a href="ejercicios-intermediate1.html">Intermediate I</a><a href="ejercicios-intermediate2.html">Intermediate II</a><a href="ejercicios-advanced1.html">Advanced I</a><a href="ejercicios-advanced2.html">Advanced II</a></div></div></nav><button class="findbtn" type="button" aria-label="Buscar material"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/></svg><span>Buscar</span><kbd>/</kbd></button><button class="logoutbtn" type="button" data-logout aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Cerrar sesión</span></button></div></header>
+<main id="main"><section class="ag-top"><div class="wrap ag-head"><div><h1>Panel de control</h1><p class="lead">Elige qué alumnos reciben los recordatorios por correo y administra las cuentas que pueden entrar a la app.</p></div><div class="ag-acts"><a class="btn btn-ghost" href="agenda.html" aria-label="Volver a la agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver a la agenda</span></a></div></div></section>
+<p class="wrap ag-load" id="pLoad">Cargando…</p>
+<div class="wrap cp" id="pApp" hidden>
+<section class="cp-card" aria-labelledby="mTitle"><div class="cp-h"><div><h2 id="mTitle">Recordatorios por correo</h2><p>Se envían solos unas 4 horas antes de cada clase, con la hora y el link de Zoom. Desmarca a quien no deba recibirlos.</p></div><div class="cp-bulk" id="mBulk"><button type="button" class="btn btn-ghost" id="mAll">Marcar todos</button><button type="button" class="btn btn-ghost" id="mNone">Ninguno</button></div></div>
+<p class="cp-sum" id="mSum" role="status"></p><ul class="cp-list" id="mList"></ul><p class="cp-sync" id="pSync" role="status"></p></section>
+<section class="cp-card" aria-labelledby="uTitle"><div class="cp-h"><div><h2 id="uTitle">Cuentas</h2><p>Personas que pueden iniciar sesión. Cada cuenta tiene su propia agenda y sus propios alumnos.</p></div><button type="button" class="btn btn-primary" id="uNew" hidden>Nueva cuenta</button></div>
+<p class="cp-note" id="uNote" role="status">Cargando cuentas…</p><ul class="cp-list" id="uList" hidden></ul></section>
+</div></main>
+<dialog id="dlgUser" class="ag-dlg" aria-labelledby="uFormTitle"><form id="fUser" novalidate><h2 id="uFormTitle">Nueva cuenta</h2>
+<div class="fld"><label for="uName">Nombre</label><input id="uName" maxlength="60" autocomplete="off"></div>
+<div class="fld"><label for="uEmail">Correo</label><input id="uEmail" type="email" maxlength="120" autocomplete="off" required></div>
+<div class="fld"><label for="uPass" id="uPassL">Contraseña</label><input id="uPass" type="text" minlength="8" maxlength="72" autocomplete="new-password" spellcheck="false"><p class="av-hint cp-hint" id="uPassH">Mínimo 8 caracteres. Compártela con la persona para que entre.</p></div>
+<div class="fld"><label class="chk"><input type="checkbox" id="uAdmin"> Administrador (puede gestionar cuentas)</label></div>
+<p class="warn" id="uErr" role="alert" hidden></p>
+<div class="dlg-acts"><button type="button" class="btn btn-ghost" id="uClose">Cerrar</button><span class="sp"></span><button type="button" class="btn btn-ghost danger" id="uDel" hidden>Eliminar cuenta</button><button type="submit" class="btn btn-primary" id="uSave">Guardar</button></div></form></dialog>
+<footer><div class="wrap"><div><a class="brand" href="index.html"><svg viewBox='0 0 96 96' aria-hidden='true'><rect width='96' height='96' fill='#2547d0'/><path d='M48 6c10 14 24 14 42 0-14 18-14 32 0 42-14 10-14 24 0 42-18-14-32-14-42 0-10-14-24-14-42 0 14-18 14-32 0-42 14-10 14-24 0-42 18 14 32 14 42 0z' fill='#fff' fill-opacity='.22'/><circle cx='48' cy='48' r='13' fill='#f6b92b'/></svg><span>Spanish Classes</span></a><p>Material de clase organizado por nivel, con cada lección enlazada a sus ejercicios.</p></div><div><h4>Lecciones</h4><ul><li><a href="lecciones-beginner1.html">Beginner I</a></li><li><a href="lecciones-beginner2.html">Beginner II</a></li><li><a href="lecciones-intermediate1.html">Intermediate I</a></li><li><a href="lecciones-advanced.html">Advanced</a></li></ul></div><div><h4>Ejercicios</h4><ul><li><a href="ejercicios-beginner1.html">Beginner I</a></li><li><a href="ejercicios-beginner2.html">Beginner II</a></li><li><a href="ejercicios-intermediate1.html">Intermediate I</a></li><li><a href="ejercicios-intermediate2.html">Intermediate II</a></li><li><a href="ejercicios-advanced1.html">Advanced I</a></li><li><a href="ejercicios-advanced2.html">Advanced II</a></li></ul></div><div class="legal">Atajos: <kbd>/</kbd> o <kbd>Ctrl</kbd> + <kbd>K</kbd> para buscar.</div></div></footer>
+<nav class="tabbar" aria-label="Secciones"><a href="agenda.html" data-tab="agenda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M7.5 17.5h6"/></svg></i><span>Agenda</span></a><a href="lecciones-beginner1.html" data-tab="lecciones"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2z"/><path d="M12 6.5v14"/></svg></i><span>Lecciones</span></a><a href="ejercicios-beginner1.html" data-tab="ejercicios"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M17.6 3.4a2 2 0 0 1 2.9 2.9L12 14.8l-3.8.9.9-3.8z"/></svg></i><span>Ejercicios</span></a><a href="index.html" data-tab="buscar"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></i><span>Buscar</span></a></nav>
+<script src="catalog.js"></script>
+<script src="site.js"></script>
+<script src="store.js"></script>
+<script src="panel.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

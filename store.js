@@ -131,6 +131,16 @@
       return session().then(function (c) { return c.functions.invoke('avisos', { body: { prueba: true } }); }).then(function (r) { if (r.error) throw r.error; return r.data; });
     }
   };
+  // Panel de control: cuentas de la app (función «usuarios»; solo para administradores). Los errores traen .status (401, 403, 400…)
+  function accounts(body) {
+    return session().then(function (c) { return c.functions.invoke('usuarios', { body: body }); }).then(function (r) {
+      if (!r.error) return r.data;
+      var ctx = r.error.context, st = ctx && ctx.status || 0;
+      return (ctx && ctx.json ? ctx.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (b) {
+        var e = new Error(b && b.error || 'No hay conexión con el servidor.'); e.status = st; throw e;
+      });
+    });
+  }
   // Al cerrar sesión, este dispositivo deja de recibir avisos (máx. 3 s de espera)
   function forgetDevice() {
     if (!('serviceWorker' in navigator) || !hasSession()) return Promise.resolve();
@@ -147,5 +157,5 @@
   try { if (sessionStorage.getItem('sc.logout')) { sessionStorage.removeItem('sc.logout'); logout(); } } catch (e) {}
   if (!hasSession()) Array.prototype.forEach.call(document.querySelectorAll('[data-logout]'), function (b) { b.hidden = true; });
 
-  window.SC = { open: open, signIn: signIn, signOut: signOut, save: save, cache: cache, reminders: reminders, push: pushApi, hasSession: hasSession, prefs: { changed: prefsChanged, sync: prefsSync }, onStatus: function (f) { listeners.push(f); } };
+  window.SC = { open: open, signIn: signIn, signOut: signOut, save: save, cache: cache, reminders: reminders, push: pushApi, accounts: accounts, hasSession: hasSession, prefs: { changed: prefsChanged, sync: prefsSync }, onStatus: function (f) { listeners.push(f); } };
 })();

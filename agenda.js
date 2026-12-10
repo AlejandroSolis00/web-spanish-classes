@@ -116,7 +116,7 @@
         '<button type="button" class="ag-open" data-id="' + c.id + '" aria-label="' + esc(st.name + ', ' + c.time + ' a ' + ft(b) + ', ' + STATUS[c.status]) + '">' +
         '<span class="when"><b>' + c.time + '</b><small>' + ft(b) + '</small></span><span class="av" aria-hidden="true">' + esc(initials(st.name)) + '</span>' +
         '<span class="who"><b>' + esc(st.name) + '</b><small>' + esc(meta) + '</small></span>' + tag + '</button>' +
-        (z ? '<span class="ag-acts"><a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a><a class="ag-wa-btn" href="' + esc(waShare(st, z)) + '" target="_blank" rel="noopener" aria-label="' + esc('Enviar el link de Zoom a ' + st.name + ' por WhatsApp') + '">WhatsApp</a></span>' : '') +
+        (z ? '<span class="ag-cta"><a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a><a class="ag-wa-btn" href="' + esc(waShare(st, z)) + '" target="_blank" rel="noopener" aria-label="' + esc('Enviar el link de Zoom a ' + st.name + ' por WhatsApp') + '">WhatsApp</a></span>' : '') +
         (extra ? '<div class="ag-mat">' + extra + '</div>' : '') + '</li>';
     }).join('') + '</ul>';
   }

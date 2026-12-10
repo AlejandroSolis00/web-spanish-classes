@@ -1,13 +1,13 @@
 /* Service worker de la app (PWA): funciona sin conexión con lo ya visitado y muestra los avisos push.
    Al cambiar los archivos del sitio no hace falta tocar nada: las páginas, JS y CSS se piden primero a la red.
    Sube VERSION solo si cambia la lista PRECACHE. */
-var VERSION = 'sc-v2';
+var VERSION = 'sc-v3';
 var PRECACHE = [
-  'index.html', 'agenda.html', '404.html', 'ver.html',
+  'index.html', 'agenda.html', 'panel.html', '404.html', 'ver.html',
   'lecciones-beginner1.html', 'lecciones-beginner2.html', 'lecciones-intermediate1.html', 'lecciones-advanced.html',
   'ejercicios-beginner1.html', 'ejercicios-beginner2.html', 'ejercicios-intermediate1.html', 'ejercicios-intermediate2.html', 'ejercicios-advanced1.html', 'ejercicios-advanced2.html',
-  'site.css', 'agenda.css', 'chrome.css', 'leccion.css', 'ejercicio.css',
-  'catalog.js', 'site.js', 'store.js', 'login.js', 'agenda.js', 'header.js', 'lesson-nav.js', 'ver.js', 'pwa.js',
+  'site.css', 'agenda.css', 'panel.css', 'chrome.css', 'leccion.css', 'ejercicio.css',
+  'catalog.js', 'site.js', 'store.js', 'login.js', 'agenda.js', 'panel.js', 'header.js', 'lesson-nav.js', 'ver.js', 'pwa.js',
   'manifest.webmanifest', 'assets/app/icon-192.png', 'assets/app/badge-96.png'
 ];
 var SCOPE = self.registration.scope;

@@ -1,5 +1,5 @@
 // Utilidades compartidas por las funciones «recordatorios» (correo al alumno) y «avisos» (push al maestro).
-export type Student = { id: string; name: string; email?: string; zoom?: string; archived?: boolean };
+export type Student = { id: string; name: string; email?: string; zoom?: string; archived?: boolean; noMail?: boolean };  // noMail: sin recordatorios por correo (panel de control)
 export type Klass = { id: string; student: string; date: string; time: string; dur: number; status: string; series?: string; slot?: string };
 export type Serie = { id: string; student: string; wd: number; time: string; dur: number; start: string; until?: string | null; skips: string[] };
 export type Agenda = { students?: Student[]; classes?: Klass[]; series?: Serie[]; settings?: { tz?: string; avisoMin?: number } };

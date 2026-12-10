@@ -17,7 +17,7 @@ p { text-wrap: pretty; }
 .skip:focus { left: 8px; }
 
 /* ---------- Botones y etiquetas ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 15px var(--body); text-decoration: none; padding: 12px 20px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: background .15s, transform .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 15px/1.2 var(--body); text-decoration: none; min-height: var(--ctl); padding: 0 20px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: background .15s, transform .15s; }
 .btn-primary { background: var(--cobalt); color: #fff; }
 .btn-primary:hover { background: var(--cobalt-dark); }
 .btn-amber { background: var(--saffron); color: var(--ink); }

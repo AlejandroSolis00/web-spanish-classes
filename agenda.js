@@ -12,6 +12,9 @@
   var STATUS = { programada: 'Programada', dada: 'Dada', 'cancel-alumno': 'Canceló el alumno', 'cancel-maestro': 'Canceló el maestro', descartada: 'Descartada' };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var IC_VIDEO = SVG + '<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg>';
+  var IC_SEND = SVG + '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>';
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
 
   // ---------- Datos ----------
@@ -116,7 +119,7 @@
         '<button type="button" class="ag-open" data-id="' + c.id + '" aria-label="' + esc(st.name + ', ' + c.time + ' a ' + ft(b) + ', ' + STATUS[c.status]) + '">' +
         '<span class="when"><b>' + c.time + '</b><small>' + ft(b) + '</small></span><span class="av" aria-hidden="true">' + esc(initials(st.name)) + '</span>' +
         '<span class="who"><b>' + esc(st.name) + '</b><small>' + esc(meta) + '</small></span>' + tag + '</button>' +
-        (z ? '<span class="ag-cta"><a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">Zoom</a><a class="ag-wa-btn" href="' + esc(waShare(st, z)) + '" target="_blank" rel="noopener" aria-label="' + esc('Enviar el link de Zoom a ' + st.name + ' por WhatsApp') + '">WhatsApp</a></span>' : '') +
+        (z ? '<span class="ag-cta"><a class="ag-zoom-btn" href="' + esc(z) + '" target="_blank" rel="noopener">' + IC_VIDEO + 'Zoom</a><a class="ag-wa-btn" href="' + esc(waShare(st, z)) + '" target="_blank" rel="noopener" aria-label="' + esc('Enviar el link de Zoom a ' + st.name + ' por WhatsApp') + '">' + IC_SEND + 'WhatsApp</a></span>' : '') +
         (extra ? '<div class="ag-mat">' + extra + '</div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
@@ -167,7 +170,8 @@
     });
     html += '</div><section class="ag-dayview" aria-live="polite"><h3>' + (selDay === t ? 'Hoy, ' + DAYS_L[wd(selDay)].toLowerCase() : DAYS_L[wd(selDay)]) + ' <small>' + short(selDay) + '</small></h3>' + dayList(selDay, week) + '</section></div>';
     // Pantallas anchas: «Hoy» con el material de cada alumno, sobre la rejilla
-    if (inWeek(t) && week.some(function (c) { return c.date === t; })) html = '<section class="ag-hoy"><h3>Hoy <small>' + DAYS_L[wd(t)].toLowerCase() + ' ' + short(t) + '</small></h3>' + dayList(t, week) + '</section>' + html;
+    // va encima de la navegación de semana: la navegación queda pegada a la rejilla que controla
+    $('agHoy').innerHTML = inWeek(t) && week.some(function (c) { return c.date === t; }) ? '<section class="ag-hoy"><h3>Hoy <small>' + DAYS_L[wd(t)].toLowerCase() + ' ' + short(t) + '</small></h3>' + dayList(t, week) + '</section>' : '';
     root.innerHTML = html;
     if (!db.students.length) root.insertAdjacentHTML('afterbegin', '<div class="ag-empty"><p>Empieza agregando a tus alumnos; después podrás programar sus clases.</p><button type="button" class="btn btn-primary" data-students>Agregar alumnos</button></div>');
     renderPending();
@@ -210,7 +214,7 @@
     $('cStudentW').hidden = false; $('cInfo').hidden = true;
     $('cNotesW').hidden = !c; $('cNotes').value = c && c.notes || ''; matSel = (c && c.material || []).filter(function (h) { return byHref[h]; }); $('cMatQ').value = ''; $('cMatRes').hidden = true; renderMat();
     var zs = c && student(c.student), zu = zs && safeUrl(zs.zoom), sa = c && sentAt(c); $('cZoom').hidden = !zu && !sa;
-    $('cZoom').innerHTML = (zu ? '<a class="btn btn-ghost" href="' + esc(zu) + '" target="_blank" rel="noopener">Abrir reunión de Zoom</a><a class="btn btn-ghost btn-wa" href="' + esc(waShare(zs, zu)) + '" target="_blank" rel="noopener">Enviar link por WhatsApp</a>' : '') + (sa ? '<span class="sent">✉ Recordatorio enviado a ' + esc(zs.email || 'el alumno') + ' a las ' + sa + '</span>' : '');
+    $('cZoom').innerHTML = (zu ? '<a class="btn btn-ghost" href="' + esc(zu) + '" target="_blank" rel="noopener" aria-label="Abrir la reunión de Zoom">' + IC_VIDEO + 'Abrir Zoom</a><a class="btn btn-ghost btn-wa" href="' + esc(waShare(zs, zu)) + '" target="_blank" rel="noopener" aria-label="Enviar el link de Zoom por WhatsApp">' + IC_SEND + 'Link por WhatsApp</a>' : '') + (sa ? '<span class="sent">✉ Recordatorio enviado a ' + esc(zs.email || 'el alumno') + ' a las ' + sa + '</span>' : '');
     var wk = c ? weekClasses(c) : [];
     $('cResched').hidden = !c || c.status === 'dada';
     $('cDisc').hidden = !c || c.status !== 'programada';
@@ -369,7 +373,7 @@
   ds.addEventListener('close', function () { dialogOpen = false; render(); });
 
   // ---------- Interacción general ----------
-  root.addEventListener('click', function (e) {
+  function onView(e) {
     var b = e.target.closest('[data-id]');
     if (b) { openClass(cls(b.dataset.id)); return; }
     var dy = e.target.closest('[data-day]');
@@ -382,7 +386,8 @@
       var y = e.clientY - col.getBoundingClientRect().top, m = Math.floor((+col.dataset.lo + y / HPX * 60) / 15) * 15;
       openClass(null, col.dataset.date, ft(Math.max(0, Math.min(m, 23 * 60 + 45))));
     }
-  });
+  }
+  root.addEventListener('click', onView); $('agHoy').addEventListener('click', onView);
   $('agPending').addEventListener('click', function (e) {
     var b = e.target.closest('[data-set]'); if (!b) return;
     cls(b.dataset.set).status = b.dataset.st; save(); render();

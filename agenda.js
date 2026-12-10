@@ -481,29 +481,6 @@
     weekStart = monday(c.date); selDay = c.date; render(); openClass(c);
   }
 
-  // ---------- Respaldo ----------
-  $('agExport').addEventListener('click', function () {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' }));
-    a.download = 'agenda-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  });
-  $('agImport').addEventListener('change', function () {
-    var f = this.files[0], inp = this; if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      var msg = $('agMsg');
-      try {
-        var d = JSON.parse(r.result);
-        if (!d || !Array.isArray(d.students) || !Array.isArray(d.classes) || !Array.isArray(d.series)) throw 0;
-        if (!confirm('Esto reemplaza la agenda actual por la del archivo (' + d.students.length + ' alumnos, ' + d.classes.length + ' clases). ¿Continuar?')) { inp.value = ''; return; }
-        db = norm(d); save(); render(); msg.textContent = 'Agenda importada.';
-      } catch (e) { msg.textContent = 'Ese archivo no es una copia válida de la agenda.'; }
-      inp.value = '';
-    };
-    r.readAsText(f);
-  });
-
   // ---------- Sesión y sincronización ----------
   var SYNC = { saving: 'Guardando…', saved: 'Guardado en la nube', offline: 'Sin conexión: guardado solo en este navegador; se enviará al volver internet', conflict: 'Los datos cambiaron en otro dispositivo. Recarga la página antes de seguir.' };
   SC.onStatus(function (st) { var e = $('agSync'); e.textContent = SYNC[st] || ''; e.className = st; if (st === 'conflict') e.insertAdjacentHTML('beforeend', ' <button type="button" class="btn btn-ghost" onclick="location.reload()">Recargar</button>'); });

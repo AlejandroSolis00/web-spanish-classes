@@ -1,0 +1,35 @@
+# Mantiene despierta la base de datos de Supabase.
+# Los proyectos del plan gratuito se pausan tras 7 días sin actividad;
+# esta acción hace una consulta pequeña cada 6 días (días 1, 7, 13, 19, 25 y 31 de cada mes).
+name: Mantener Supabase despierto
+
+on:
+  schedule:
+    - cron: '0 12 */6 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # La URL y la clave "publishable" son públicas por diseño (también están en store.js).
+      SUPABASE_URL: https://zaxilrxnylasolcwdgko.supabase.co
+      SUPABASE_KEY: sb_publishable_MIo2mJEJLIoCBt65g188ZQ_Hpv_oKg9
+    steps:
+      - name: Consultar la base de datos
+        run: |
+          status=$(curl -sS -o respuesta.json -w '%{http_code}' \
+            --retry 3 --retry-delay 20 --retry-all-errors \
+            "$SUPABASE_URL/rest/v1/agenda?select=version&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "HTTP $status"
+          cat respuesta.json; echo
+          # El rol anónimo no tiene permisos sobre las tablas (RLS y grants), así que lo normal
+          # es "permission denied" (42501). Ese error lo da el propio Postgres: la base sí respondió.
+          if [ "$status" = "200" ] || grep -q '"42501"' respuesta.json; then
+            echo "La base de datos respondió."
+          else
+            echo "::error::Supabase no respondió como se esperaba (HTTP $status)"
+            exit 1
+          fi
